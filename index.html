@@ -1,451 +1,471 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Backend Developer Portfolio</title>
+    <meta name="description" content="백엔드 개발자 이한별의 프로젝트 포트폴리오">
+    <title>이한별 | 포트폴리오</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* 기본 설정 */
-        html { scroll-behavior: smooth; }
-        body {
-            font-family: 'Helvetica Neue', Arial, sans-serif;
-            background-color: #ffffff;
-            color: #333333;
-            margin: 0;
-            padding: 0;
-            line-height: 1.6;
-            word-break: keep-all;
-            /* 스크롤 스냅 설정 */
-            scroll-snap-type: y proximity;
-            overflow-y: scroll;
-            height: 100vh;
+        body { background-color: #f9f9f9; color: #111; }
+        .nav-link.active { background-color: #e5e7eb; border-radius: 9999px; }
+        .card-container { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .fade-in { animation: fadeIn 0.5s ease-in-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .detail-content::-webkit-scrollbar { width: 8px; }
+        .detail-content::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .detail-content::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 10px; }
+        .project-info-section { margin-bottom: 40px; }
+        .info-grid { display: flex; flex-direction: column; gap: 14px; }
+        .info-row { display: grid; grid-template-columns: 130px 1fr; align-items: start; }
+        .info-label { font-size: 0.85rem; font-weight: 700; color: #a0aec0; text-transform: uppercase; letter-spacing: 1px; }
+        .info-value { font-size: 0.95rem; color: #333; line-height: 1.55; }
+        .task-section-title { font-size: 1.4rem; font-weight: 800; color: #111; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 2px solid #edf2f7; }
+        .task-block { background: #fff; border: 1px solid #edf2f7; border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+        .task-title { font-size: 1.05rem; font-weight: 800; color: #2d3748; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid #f7fafc; }
+        .par-item { display: flex; gap: 12px; margin-bottom: 10px; }
+        .par-bullet { font-size: 0.75rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; height: fit-content; flex-shrink: 0; }
+        .bullet-problem { background: #fff1f2; color: #9f1239; }
+        .bullet-solution { background: #f0fdf4; color: #166534; }
+        .bullet-result { background: #eff6ff; color: #1e40af; }
+        .bullet-choice { background: #f5f3ff; color: #6d28d9; }
+        .bullet-limit { background: #fff7ed; color: #9a3412; }
+        .par-text { font-size: 0.92rem; color: #4a5568; line-height: 1.65; word-break: keep-all; }
+        .metric-card { background: linear-gradient(145deg, #fff, #f8fafc); border: 1px solid #e5e7eb; border-radius: 16px; padding: 20px; }
+        .metric-value { color: #5f82af; font-size: 1.5rem; line-height: 1.2; font-weight: 800; }
+        .metric-label { color: #718096; font-size: 0.78rem; margin-top: 8px; line-height: 1.5; }
+        .feature-card { background: #fff; border: 1px solid #edf2f7; border-radius: 14px; padding: 18px; }
+        .feature-card h4 { color: #2d3748; font-size: 0.95rem; font-weight: 800; margin-bottom: 7px; }
+        .feature-card p { color: #718096; font-size: 0.82rem; line-height: 1.55; }
+        .flow-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; overflow-x: auto; }
+        .flow-box pre { min-width: 620px; color: #475569; font-size: 0.78rem; line-height: 1.75; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+        .scope-own { border-left: 4px solid #88a8d1; }
+        .scope-team { border-left: 4px solid #d1d5db; }
+        @media (max-width: 640px) {
+            .info-row { grid-template-columns: 1fr; gap: 4px; }
+            .par-item { align-items: flex-start; }
+            header .nav-link { padding-left: 0.65rem; padding-right: 0.65rem; }
         }
-
-        /* 중앙 정렬 컨테이너 */
-        .container {
-            max-width: 1000px;
-            width: 90%;
-            margin: 0 auto;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center; /* 전체 요소를 수평 중앙 정렬 */
-            text-align: center; /* 내부 텍스트 중앙 정렬 */
-        }
-
-        section {
-            min-height: 100vh;
-            padding: 80px 0;
-            scroll-snap-align: start;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        /* 첫 섹션 상단 여백 보정 */
-        #home {
-            padding-top: 120px;
-        }
-
-        /* 좌측 네비게이션 스타일 */
-        .sidebar {
-            position: fixed;
-            left: 30px;
-            top: 50%;
-            transform: translateY(-50%);
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            z-index: 1000;
-        }
-        .nav-item {
-            text-decoration: none;
-            color: #888;
-            font-size: 0.7rem;
-            font-weight: bold;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            transition: color 0.3s;
-            margin-bottom: 10px; /* 라벨 간 간격 확보 */
-        }
-        .nav-text {
-            background-color: #f0f0f0;
-            padding: 5px 12px;
-            border-radius: 20px;
-            transition: all 0.3s;
-        }
-        .nav-item:hover .nav-text,
-        .nav-item.active .nav-text {
-            background-color: #ff6b00;
-            color: #ffffff;
-        }
-        .nav-line {
-            width: 1px;
-            height: 20px;
-            background-color: #ddd;
-            margin-top: 5px;
-        }
-
-        /* 기존 스타일 */
-        .accent { color: #ff6b00; }
-        .hero-job { font-size: 1.2rem; color: #888888; font-weight: 600; margin-top: 50px; margin-bottom: 20px; letter-spacing: 2px; text-transform: uppercase; }
-        .hero-title { font-size: 2.5rem; margin-top: 0; margin-bottom: 40px; letter-spacing: -1px; font-weight: bold; }
-        .profile-img-wrapper { width: 250px; height: 300px; border-radius: 12px; overflow: hidden; margin-bottom: 80px; background-color: #f5f5f5; box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
-        .profile-img-wrapper img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%); }
-        .hero-description { margin-bottom: 40px; }
-        .btn { display: inline-block; padding: 14px 32px; background-color: #333333; color: #ffffff; text-decoration: none; border-radius: 30px; font-weight: bold; transition: all 0.3s; }
-        .btn:hover { background-color: #ff6b00; transform: translateY(-2px); }
-        
-        /* 스킬 섹션 레이아웃 */
-        .skill-groups {
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-            text-align: left;
-            margin-top: 20px;
-        }
-        .skill-group {
-            display: flex;
-            align-items: flex-start;
-            padding: 30px 0;
-            border-bottom: 1px solid #eaeaea; /* 가로 구분선 */
-        }
-        .skill-group:last-child {
-            border-bottom: none;
-        }
-        .skill-category {
-            width: 150px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            color: #333333;
-            flex-shrink: 0;
-            padding-top: 8px; /* 태그와 높이 맞춤 */
-        }
-        .skill-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        /* 스킬 태그(뱃지) 디자인 */
-        .tag { 
-            display: inline-flex; 
-            align-items: center;
-            background: #ffffff; 
-            border: 1px solid #e0e0e0;
-            padding: 8px 16px; 
-            border-radius: 8px; 
-            font-size: 0.95rem; 
-            font-weight: 500; 
-            color: #333333; 
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-            transition: all 0.2s;
-        }
-        .tag:hover {
-            border-color: #ff6b00;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
-        }
-        .tag img {
-            width: 18px;
-            height: 18px;
-            margin-right: 8px;
-            vertical-align: middle;
-        }
-
-        /* 반응형 대응 */
-        @media (max-width: 768px) {
-            .skill-group {
-                flex-direction: column;
-            }
-            .skill-category {
-                margin-bottom: 15px;
-            }
-        }
-
-        /* 프로젝트 섹션 스타일 */
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 40px; }
-        .card { position: relative; background: #fdfdfd; padding: 40px; border-radius: 12px; border: 1px solid #eaeaea; transition: all 0.3s; text-align: left; }
-        .card:hover { border-color: #ff6b00; transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
-        
-        /* 상세보기 버튼 */
-        .view-detail-btn { position: absolute; top: 15px; right: 20px; font-size: 0.8rem; color: #ff6b00; cursor: pointer; text-decoration: underline; }
-        
-        /* 모달 스타일 */
-        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); backdrop-filter: blur(4px); opacity: 0; transition: opacity 0.3s ease; }
-        .modal.show { opacity: 1; }
-        .modal-content { background-color: #ffffff; margin: 5% auto; padding: 40px; border-radius: 16px; width: 85%; max-width: 800px; max-height: 85vh; overflow-y: auto; text-align: left; position: relative; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); transform: translateY(-20px); transition: transform 0.3s ease; }
-        .modal.show .modal-content { transform: translateY(0); }
-
-        /* 닫기 버튼 스타일 */
-        .close-btn { position: absolute; top: 24px; right: 24px; font-size: 28px; color: #aaaaaa; cursor: pointer; transition: color 0.2s; line-height: 1; }
-        .close-btn:hover { color: #ff6b00; }
-
-        /* 모달 내부 헤더 영역 */
-        .modal-header { border-bottom: 1px solid #eeeeee; padding-bottom: 20px; margin-bottom: 24px; }
-        .modal-header h2 { font-size: 2.2rem; margin: 0 0 8px 0; color: #333333; }
-        .modal-subtitle { font-size: 1rem; color: #666666; margin-bottom: 16px; }
-        .modal-links a { display: inline-block; margin-right: 12px; font-size: 0.85rem; color: #ff6b00; text-decoration: none; border: 1px solid #ff6b00; padding: 6px 16px; border-radius: 20px; transition: all 0.2s; font-weight: bold; }
-        .modal-links a:hover { background-color: #ff6b00; color: #ffffff; }
-
-        /* 모달 내부 본문 섹션 */
-        .modal-section { margin-bottom: 32px; }
-        .modal-section h4 { font-size: 1.2rem; color: #333333; border-left: 3px solid #ff6b00; padding-left: 10px; margin-bottom: 16px; }
-        .modal-text { font-size: 0.95rem; line-height: 1.7; color: #555555; }
-
-        /* 프로젝트 핵심 성과 강조 카드 */
-        .modal-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 16px; }
-        .metric-card { background-color: #f8f9fa; padding: 20px; border-radius: 8px; border: 1px solid #eeeeee; border-bottom: 3px solid #ff6b00; }
-        .metric-title { font-size: 0.85rem; color: #888888; margin-bottom: 8px; }
-        .metric-value { font-size: 1.2rem; font-weight: bold; color: #333333; }
-
-        .highlight-list { padding-left: 20px; font-size: 0.95rem; color: #555; }
-        .highlight-list li { margin-bottom: 10px; }
     </style>
 </head>
-<body>
-
-    <nav class="sidebar">
-        <a href="#home" class="nav-item"><div class="nav-text">HOME</div><div class="nav-line"></div></a>
-        <a href="#skills" class="nav-item"><div class="nav-text">SKILLS</div><div class="nav-line"></div></a>
-        <a href="#projects" class="nav-item"><div class="nav-text">PROJECTS</div><div class="nav-line"></div></a>
-    </nav>
-
-    <section id="home">
-        <div class="container">
-            <div class="hero-job">Backend Developer</div>
-            <h1 class="hero-title">한번 더 생각하는 개발자 이한별 입니다<span class="accent">.</span></h1>
-            <div class="profile-img-wrapper">
-                <img src="https://via.placeholder.com/300x400/eeeeee/999999?text=Profile+Image" alt="이한별 프로필 이미지">
-            </div>
-            <div class="hero-description">
-                <p>단순한 기능 구현을 넘어, <strong>'왜 이 기술인가?'</strong>에 대해 끊임없이 질문합니다.</p>
-                <p style="margin-top: 15px; color: #666; max-width: 700px; margin-left: auto; margin-right: auto; text-align: left; line-height: 1.8; font-size: 0.875rem;">
-                    Spring Boot와 JPA를 기반으로 안정적인 REST API를 설계하고, Spring Security와 OAuth2를 활용해 복잡한 비즈니스 로직과 권한 체계를 안전하게 분리합니다. 나아가 서비스 규모와 데이터 특성에 맞는 최적의 아키텍처를 고민합니다. 기존 RDBMS의 한계를 극복하기 위해 형태소 분석기를 적용한 검색 엔진을 도입하여 검색 성능을 고도화하고, 데이터 파이프라인을 구축해 시스템 간 결합도를 낮추었습니다. 애플리케이션 레벨의 예외 처리를 넘어 고가용성 인프라 구성과 Fallback 메커니즘을 통해, 예측 불가능한 상황에서도 흔들림 없는 서비스를 제공하는 것을 목표로 합니다.
-                </p>
-            </div>
-            <a href="javascript:void(0)" class="btn" onclick="openModal('modal-resume')">이력서 전체 보기</a>
-        </div>
-    </section>
-
-    <section id="skills">
-        <div class="container">
-            <h2 class="section-title">Skill & Tools</h2>
-            <div class="skill-groups">
-                
-                <div class="skill-group">
-                    <div class="skill-category">Backend</div>
-                    <div class="skill-tags">
-                        <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="Java">Java</span>
-                        <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/spring/spring-original.svg" alt="Spring Boot">Spring Boot</span>
-                        <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/spring/spring-original.svg" alt="JPA">JPA / Hibernate</span>
-                        <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/spring/spring-original.svg" alt="Security">Spring Security</span>
-                    </div>
-                </div>
-
-                <div class="skill-group">
-                    <div class="skill-category">Frontend</div>
-                    <div class="skill-tags">
-                        <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vuejs/vuejs-original.svg" alt="Vue.js">Vue.js</span>
-                        <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="JavaScript">JavaScript</span>
-                        <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="HTML5">HTML5 / CSS3</span>
-                    </div>
-                </div>
-
-                <div class="skill-group">
-                    <div class="skill-category">Database</div>
-                    <div class="skill-tags">
-                        <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="MySQL">MySQL</span>
-                        <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mariadb/mariadb-original.svg" alt="MariaDB">MariaDB</span>
-                        <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/elasticsearch/elasticsearch-original.svg" alt="Elasticsearch">Elasticsearch</span>
-                    </div>
-                </div>
-
-                <div class="skill-group">
-                    <div class="skill-category">Infrastructure</div>
-                    <div class="skill-tags">
-                        <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" alt="Docker">Docker</span>
-                        <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-plain.svg" alt="Kubernetes">Kubernetes (ECK)</span>
-                        <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/elasticsearch/elasticsearch-original.svg" alt="Logstash">Logstash</span>
-                    </div>
-                </div>
-
-                <div class="skill-group">
-                    <div class="skill-category">Tools</div>
-                    <div class="skill-tags">
-                        <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="GitHub">Git / GitHub</span>
-                        <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/intellij/intellij-original.svg" alt="IntelliJ">IntelliJ IDEA</span>
-                        <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" alt="VSCode">VSCode</span>
-                        <span class="tag"><img src="https://upload.wikimedia.org/wikipedia/commons/4/45/Notion_app_logo.png" alt="Notion">Notion</span>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <section id="projects">
-        <div class="container">
-            <h2 class="section-title">Project Record</h2>
-            <div class="grid">
-                <div class="card" id="card-dndn" onclick="openModal('modal-dndn')" style="cursor: pointer;">
-                    <h3>DnDn (든든) <span class="accent">★</span></h3>
-                    <p>건설 현장 스마트 공정 및 문서 관리 시스템</p>
-                    <div class="tags">
-                        <span class="tag">Elasticsearch</span>
-                        <span class="tag">Logstash</span>
-                        <span class="tag">ECK (K8S)</span>
-                        <span class="tag">Nori</span>
-                    </div>
-                    <ul class="highlight-list">
-                        <li>Elasticsearch 도입으로 검색 성능 한계 극복</li>
-                        <li>Logstash 파이프라인으로 RDBMS-ES 저결합 동기화</li>
-                        <li>ECK 기반 K8s 무중단 배포 구현</li>
-                    </ul>
-                    <div style="margin-top: 15px; font-size: 0.8rem; color: #888;">클릭하여 상세보기</div>
-                </div>
-                <div class="card" id="card-mediqback" onclick="openModal('modal-mediqback')" style="cursor: pointer;">
-                    <h3>mediqback</h3>
-                    <p>의료 기관 맞춤형 백엔드 시스템</p>
-                    <ul class="highlight-list">
-                        <li>OAuth2 소셜 로그인 및 통합 인증 서버 구축</li>
-                        <li>Spring Security 권한 체계 ROLE 분리</li>
-                    </ul>
-                    <div style="margin-top: 15px; font-size: 0.8rem; color: #888;">클릭하여 상세보기</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 이력서 모달 -->
-    <div id="modal-resume" class="modal">
-        <div class="modal-content">
-            <span class="close-btn" onclick="closeModal('modal-resume')">&times;</span>
-            <div class="modal-header">
-                <h2>Resume</h2>
-                <div class="modal-subtitle">Backend Developer 이한별</div>
-            </div>
-            <div class="modal-section">
-                <h4>Experience</h4>
-                <p>여기에 상세 이력서 내용을 작성하세요.</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- feat : DnDn 프로젝트 상세 모달 -->
-    <div id="modal-dndn" class="modal">
-        <div class="modal-content">
-            <span class="close-btn" onclick="closeModal('modal-dndn')">&times;</span>
-            
-            <div class="modal-header">
-                <h2>DnDn</h2>
-                <div class="modal-subtitle">건설 현장 운영 데이터를 연결하는 통합 관리 플랫폼</div>
-                <div class="modal-links">
-                    <a href="#" target="_blank">BE GitHub</a>
-                    <a href="#" target="_blank">FE GitHub</a>
-                </div>
-            </div>
-            
-            <div class="modal-section">
-                <h4>Project Info</h4>
-                <ul class="highlight-list">
-                    <li><strong>Period:</strong> 2026.04.10 — 2026.06.08</li>
-                    <li><strong>Team:</strong> 5명 (백엔드 팀원)</li>
-                    <li><strong>Role:</strong> 일정 관리 API 설계 및 구현, MSA 분리, 검색 기능 개선, 배포 환경 구성</li>
-                </ul>
-            </div>
-
-            <div class="modal-section">
-                <h4>Service Overview</h4>
-                <p class="modal-text">
-                    DnDn은 문서, 일정, 인력 데이터가 파편화되어 행정적 피로가 높은 건설 현장을 위한 통합 공정 관리 플랫폼입니다.
-                    <br><br>
-                    분산된 현장 데이터를 하나의 타임라인에 연결하여 최신 상태를 즉각 파악하게 하며, 
-                    강력한 문서 검색 및 직관적인 일정·인력 관리 기능을 통해 관리자가 본연의 현장 지휘에 집중할 수 있는 환경을 제공합니다.
-                </p>
-            </div>
-
-            <div class="modal-section">
-                <h4>Key Engineering</h4>
-                <ul class="highlight-list">
-                    <li><strong>문서 도메인 마이크로서비스 전환:</strong> 기존 모놀리식 구조의 병목과 강결합 문제를 해결하기 위해 문서 관리 영역을 독립적인 서비스로 추출했습니다. Spring Cloud Gateway로 진입점을 일원화하고, Kafka를 활용한 비동기 이벤트 통신을 도입하여 메인 비즈니스 로직과 문서 서비스 간의 의존성을 획기적으로 낮췄습니다.</li>
-                    <li><strong>대용량 문서 검색 파이프라인 구축:</strong> RDBMS의 텍스트 검색 한계를 극복하고자 검색 엔진(Elasticsearch)을 도입했습니다. Logstash를 이용해 DB 데이터를 인덱싱하는 동기화 파이프라인을 구성했으며, 단순 파일명 검색을 넘어 본문 내용, 공종, 작성일 등 다중 조건 조합이 가능한 정교한 검색 환경을 완성했습니다.</li>
-                    <li><strong>Kubernetes 기반 무중단(Zero-Downtime) 배포:</strong> 서비스 가용성과 운영 안정성을 확보하기 위해 컨테이너 오케스트레이션(K8s) 환경으로 인프라를 고도화했습니다. Nginx Ingress를 통한 트래픽 제어와 Blue-Green 배포 전략을 자동화하여, 신규 버전 릴리즈 시 발생하는 서비스 다운타임을 완전히 제거했습니다.</li>
-                </ul>
-            </div>
-
-            <div class="modal-section">
-                <h4>Performance Metrics</h4>
-                <div class="modal-metrics">
-                    <div class="metric-card">
-                        <div class="metric-title">문서 검색 평균 TPS</div>
-                        <div class="metric-value">6.1 → 219.5 (약 36배)</div>
-                    </div>
-                    <div class="metric-card">
-                        <div class="metric-title">검색 평균 응답 시간</div>
-                        <div class="metric-value">9,318ms → 129ms</div>
-                    </div>
-                    <div class="metric-card">
-                        <div class="metric-title">오류 건수 개선</div>
-                        <div class="metric-value">590건 → 0건</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 모달: mediqback -->
-    <div id="modal-mediqback" class="modal">
-        <div class="modal-content">
-            <span class="close-btn" onclick="closeModal('modal-mediqback')">&times;</span>
-            <h2>mediqback 상세 내용</h2>
-            <ul class="highlight-list">
-                <li>OAuth2 소셜 로그인 및 통합 인증 서버 구축</li>
-                <li>Spring Security 권한 체계 ROLE 분리</li>
+<body class="font-sans">
+    <header class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-max max-w-[95vw]">
+        <nav class="bg-white/70 backdrop-blur-md border border-white/40 rounded-full px-6 py-2 shadow-lg overflow-x-auto">
+            <ul class="flex gap-2 whitespace-nowrap">
+                <li><a href="#home" class="nav-link px-4 py-2 text-sm transition">Home</a></li>
+                <li><a href="#about" class="nav-link px-4 py-2 text-sm transition">About</a></li>
+                <li><a href="#skills" class="nav-link px-4 py-2 text-sm transition">Skills</a></li>
+                <li><a href="#projects" class="nav-link px-4 py-2 text-sm transition">Projects</a></li>
+                <li><a href="#experience" class="nav-link px-4 py-2 text-sm transition">Experience</a></li>
             </ul>
-        </div>
-    </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-20 max-w-4xl">
+        <section id="home" class="min-h-[80vh] flex flex-col justify-center items-center text-center">
+            <div class="mb-8 relative">
+                <div class="h-64 w-48 rounded-xl border-4 border-white shadow-xl bg-white overflow-hidden">
+                    <img src="./lee.jpg" alt="이한별 프로필 이미지" class="w-full h-full object-contain">
+                </div>
+            </div>
+            <div class="text-sm font-semibold text-gray-500 uppercase tracking-[0.2em] mb-4">Backend Developer</div>
+            <h1 class="text-4xl font-bold mb-6">한번 더 생각하는 개발자 <span class="text-[#88a8d1]">이한별</span> 입니다.</h1>
+            <p class="text-lg text-gray-600 max-w-2xl mb-8">단순한 기능 구현을 넘어, <strong>'왜 이 기술인가?'</strong>에 대해 끊임없이 질문합니다.</p>
+            <button onclick="toggleResume()" id="resume-btn" class="bg-[#88a8d1] text-white px-8 py-3 rounded-full font-bold hover:opacity-90 transition">이력서 열람하기</button>
+            <div id="resume-content" class="hidden mt-10 p-8 bg-white rounded-3xl shadow-sm text-left max-w-4xl w-full border border-gray-100 fade-in">
+                <div class="border-b border-gray-200 pb-6 mb-8">
+                    <h3 class="text-3xl font-bold text-gray-900">이 한 별</h3>
+                    <p class="mt-2 text-gray-600">1998년생 / 남 / 서울특별시 은평구</p>
+                </div>
+
+                <div class="space-y-10 text-gray-700 leading-relaxed">
+                    <section>
+                        <h4 class="text-xl font-bold text-gray-900 mb-4">핵심 역량</h4>
+                        <div class="bg-gray-50 border border-gray-100 rounded-2xl p-6 space-y-4">
+                            <h5 class="font-bold text-gray-800">[데이터 특성을 고려한 쿼리 튜닝과 검색 엔진 고도화]</h5>
+                            <p>단순한 기능 구현을 넘어, 데이터의 규모와 연관 관계를 분석하여 병목을 해결하고 최적의 조회 성능을 이끌어내는 역량을 갖추고 있습니다.</p>
+                            <p>'DnDn' 플랫폼 개발 당시, 대용량 문서 검색 시 RDBMS의 LIKE 쿼리 한계로 인해 타임아웃이 발생하는 문제가 있었습니다. 이를 극복하고자 건설 현장의 전문 용어를 처리할 수 있는 한글 형태소 분석기(Nori)가 적용된 Elasticsearch를 선제적으로 도입했습니다. 그 결과, 평균 응답 시간을 9,318ms에서 129ms로 약 98.6% 단축하며 대규모 데이터 환경에서도 지연 없는 쾌적한 검색 시스템을 구축했습니다.또한, 다중 공정 데이터 조회 과정에서 발생하는 N+1 문제를 튜닝한 경험이 있습니다. 무작정 Fetch Join을 적용할 경우 카테시안 곱으로 인한 메모리(OOM) 부하가 발생할 수 있다고 판단했습니다. 이에 데이터 특성에 맞춰 1:1 관계는 Fetch Join으로, 1:N 관계는 @BatchSize를 활용한 IN 절 조회로 전략을 분리했습니다. 이를 통해 수백 번 호출되던 쿼리를 2~3개로 압축하여 DB 커넥션 고갈을 방지하고 서버의 응답 속도를 대폭 향상시켰습니다.</p>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h4 class="text-xl font-bold text-gray-900 mb-4">학력 사항</h4>
+                        <div class="overflow-x-auto rounded-2xl border border-gray-200">
+                            <table class="w-full min-w-[640px] text-sm">
+                                <tbody class="divide-y divide-gray-100">
+                                    <tr class="bg-gray-50"><td class="px-4 py-3 font-semibold">학교명</td><td class="px-4 py-3 font-semibold">상태</td><td class="px-4 py-3 font-semibold">전공 / 학점</td><td class="px-4 py-3 font-semibold">입학</td><td class="px-4 py-3 font-semibold">졸업</td></tr>
+                                    <tr><td class="px-4 py-3">서일대학교</td><td class="px-4 py-3">졸업</td><td class="px-4 py-3">실내디자인과&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 3.4</td><td class="px-4 py-3">’2017.03~</td><td class="px-4 py-3">’2019.02</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h4 class="text-xl font-bold text-gray-900 mb-4">경력 사항(총 1년 9개월)</h4>
+                        <div class="overflow-x-auto rounded-2xl border border-gray-200">
+                            <table class="w-full min-w-[700px] text-sm">
+                                <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left">회사명</th><th class="px-4 py-3 text-left">직급</th><th class="px-4 py-3 text-left">소속</th><th class="px-4 py-3 text-left">시작일</th><th class="px-4 py-3 text-left">종료일</th></tr></thead>
+                                <tbody class="divide-y divide-gray-100">
+                                    <tr><td class="px-4 py-3">에솜 주식회사</td><td class="px-4 py-3">사원</td><td class="px-4 py-3">Si사업부문 현장수행팀</td><td class="px-4 py-3">’2023.03 ~</td><td class="px-4 py-3">2024.01</td></tr>
+                                    <tr><td class="px-4 py-3">김주리디자인스튜디오</td><td class="px-4 py-3">사원</td><td class="px-4 py-3">현장시공팀</td><td class="px-4 py-3">’2024.09 ~</td><td class="px-4 py-3">2025.05</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h4 class="text-xl font-bold text-gray-900 mb-4">기술 스택</h4>
+                        <div class="overflow-x-auto rounded-2xl border border-gray-200">
+                            <table class="w-full min-w-[760px] text-sm">
+                                <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left">구분</th><th class="px-4 py-3 text-left">많이 해봤어요 (Proficient)</th><th class="px-4 py-3 text-left">해본 적 있어요 (Familiar)</th></tr></thead>
+                                <tbody class="divide-y divide-gray-100">
+                                    <tr><td class="px-4 py-3 font-semibold">Language</td><td class="px-4 py-3">JavaScript, Java, TypeScript</td><td class="px-4 py-3"></td></tr>
+                                    <tr><td class="px-4 py-3 font-semibold">Backend</td><td class="px-4 py-3">Spring Boot, Spring, JPA, Hibernate, Spring Security</td><td class="px-4 py-3"></td></tr>
+                                    <tr><td class="px-4 py-3 font-semibold">Frontend</td><td class="px-4 py-3">HTML5, CSS3, React, Vue.js</td><td class="px-4 py-3"></td></tr>
+                                    <tr><td class="px-4 py-3 font-semibold">Database</td><td class="px-4 py-3">MySQL, MariaDB, Elasticsearch</td><td class="px-4 py-3"></td></tr>
+                                    <tr><td class="px-4 py-3 font-semibold">DevOps &amp; Infra</td><td class="px-4 py-3">Git, Docker, Kubernetes (ECK), Jenkins, Logstash, Kibana</td><td class="px-4 py-3">Oracle Cloud, AWS, Prometheus, Grafana</td></tr>
+                                    <tr><td class="px-4 py-3 font-semibold">Tools</td><td class="px-4 py-3">Git / GitHub, IntelliJ IDEA, VSCode, Notion, Adobe</td><td class="px-4 py-3">Figma</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h4 class="text-xl font-bold text-gray-900 mb-4">자격 &amp; 기타 사항</h4>
+                        <div class="space-y-3">
+                            <p class="bg-gray-50 border border-gray-100 rounded-xl px-5 py-4">SOKI 국제 일러스트 공모전 / 특선 / 2018</p>
+                            <p class="bg-gray-50 border border-gray-100 rounded-xl px-5 py-4">hanwha beyond sw camp / 우수 수료생 / 2025.12 ~ 2026.06</p>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h4 class="text-xl font-bold text-gray-900 mb-4">자기소개서</h4>
+                        <div class="space-y-8">
+                            <div class="bg-gray-50 border border-gray-100 rounded-2xl p-6 space-y-4">
+                                <h5 class="text-lg font-bold text-gray-900">1. 성격 및 가치관</h5>
+                                <p class="font-bold text-gray-800">['왜?'를 묻는 습관, 본질을 파고드는 개발자]</p>
+                                <p>표면적인 결과에 타협하지 않고, 숨겨진 근본적인 원리를 파악하려는 성향이 있습니다. 과거 인테리어 현장 시공팀에서 근무하며 기초부터 마감까지 3차에 걸쳐 꼼꼼히 교차 검증하는 습관을 길렀습니다. "어떻게 하면 더 완성도 높은 결과를 낼까?"를 고민하며 책임감 있게 일해왔습니다.</p>
+                                <p>이러한 완벽을 기하는 태도는 개발 과정에도 이어집니다. 단순히 기능 구현에 만족하지 않고 '더 효율적인 코드와 아키텍처' 를 끊임없이 고민합니다. 또한, 동료와의 피드백을 방어적으로 대하지 않고 열린 자세로 수용합니다. 서로의 방식을 객관적으로 비교해 프로젝트에 가장 효율적인 방안을 도출해 내한발자국 물러서기도 하며 나아가기도 하는 유연한 소통 능력은 저만의 강력한 무기입니다.</p>
+                            </div>
+
+                            <div class="bg-gray-50 border border-gray-100 rounded-2xl p-6 space-y-4">
+                                <h5 class="text-lg font-bold text-gray-900">2. 성공 경험</h5>
+                                <p class="font-bold text-gray-800">[98.6% 성능 개선: Elasticsearch 도입으로 한계를 넘다]</p>
+                                <p>건설 현장 관리 플랫폼 'DnDn' 개발 당시, 대용량 문서 검색에서 9초(9,318ms) 이상의 심각한 타임아웃 지연이 발생했습니다. 기존 RDBMS 튜닝을 시도했으나, 데이터가 쌓일수록 LIKE 검색의 근본적 한계와 건설 전문 용어 형태소 분석의 어려움에 부딪혔습니다.</p>
+                                <p>현장 사용자의 불편을 해결하기 위해 한글 형태소 분석기(Nori)가 적용된 Elasticsearch를 선제적으로 도입했습니다. Logstash를 활용해 데이터 동기화 파이프라인을 구축하고, 혹시 모를 장애에 대비해 RDBMS 우회(Fallback) 로직을 추가하여 시스템의 단일 장애점(SPOF) 리스크까지 방어했습니다.</p>
+                                <p>결과적으로 검색 응답 시간을 129ms로 단축하며 98.6%의 성능 개선을 이뤄냈습니다. 비즈니스 요구사항에 맞는 최적의 기술을 주도적으로 찾아 시스템에 안착시키는 끈기와 책임감을 배웠습니다.</p>
+                            </div>
+                            <p class="text-right text-gray-500">-end</p>
+                        </div>
+                    </section>
+                </div>
+                <button onclick="toggleResume()" class="mt-6 text-gray-500 hover:text-gray-800 font-bold">닫기</button>
+            </div>
+        </section>
+
+        <section id="about" class="py-20">
+            <h2 class="text-3xl font-bold mb-8">About</h2>
+            <div class="prose max-w-none text-gray-700 leading-relaxed space-y-4">
+                <p><strong>"한 번 더 생각하는 개발자"</strong>, 이한별입니다.</p>
+                <p>단순히 기능을 구현하는 데 그치지 않고 데이터가 어떤 경로로 조회되고 병목이 어디에서 발생하는지 확인합니다. Spring Boot와 JPA를 기반으로 문서·일정 관리 API를 개발했으며, Elasticsearch 검색 구조를 설계하고 조회 성능을 개선했습니다. 또한 ECK 기반 Elasticsearch 클러스터를 구성하며 검색 인프라 운영까지 경험했습니다.</p>
+                <p>모르는 기술을 아는 것처럼 포장하기보다 제가 직접 고민하고 구현한 범위를 정확하게 설명하는 개발자가 되고자 합니다.</p>
+            </div>
+        </section>
+
+        <section id="skills" class="py-20">
+            <h2 class="text-3xl font-bold mb-8">Skills</h2>
+            <div class="space-y-8">
+                <div><h3 class="text-lg font-semibold mb-3 text-gray-500">Languages</h3><div class="flex flex-wrap gap-2">
+                    <span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">Java</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">JavaScript</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">TypeScript</span>
+                </div></div>
+                <div><h3 class="text-lg font-semibold mb-3 text-gray-500">Backend</h3><div class="flex flex-wrap gap-2">
+                    <span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">Spring</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">Spring Boot</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">JPA / Hibernate</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">Spring Security</span>
+                </div></div>
+                <div><h3 class="text-lg font-semibold mb-3 text-gray-500">Frontend</h3><div class="flex flex-wrap gap-2">
+                    <span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">HTML5</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">CSS3</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">React</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">Vue.js</span>
+                </div></div>
+                <div><h3 class="text-lg font-semibold mb-3 text-gray-500">Data & Search</h3><div class="flex flex-wrap gap-2">
+                    <span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">MySQL</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">MariaDB</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">Elasticsearch</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">Nori Analyzer</span>
+                </div></div>
+                <div><h3 class="text-lg font-semibold mb-3 text-gray-500">DevOps & Infra</h3><div class="flex flex-wrap gap-2">
+                    <span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">Docker</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">Kubernetes (ECK)</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">Jenkins</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">Logstash</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">Kibana</span><span class="px-4 py-2 bg-gray-50 border border-dashed border-gray-300 rounded-full text-sm text-gray-500">Oracle Cloud · Familiar</span><span class="px-4 py-2 bg-gray-50 border border-dashed border-gray-300 rounded-full text-sm text-gray-500">AWS · Familiar</span><span class="px-4 py-2 bg-gray-50 border border-dashed border-gray-300 rounded-full text-sm text-gray-500">Prometheus · Familiar</span><span class="px-4 py-2 bg-gray-50 border border-dashed border-gray-300 rounded-full text-sm text-gray-500">Grafana · Familiar</span>
+                </div></div>
+                <div><h3 class="text-lg font-semibold mb-3 text-gray-500">Tools</h3><div class="flex flex-wrap gap-2">
+                    <span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">Git / GitHub</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">IntelliJ IDEA</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">VS Code</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">Notion</span><span class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow-sm text-sm">Adobe</span><span class="px-4 py-2 bg-gray-50 border border-dashed border-gray-300 rounded-full text-sm text-gray-500">Figma · Familiar</span>
+                </div></div>
+            </div>
+        </section>
+
+        <section id="projects" class="py-20">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-3xl font-bold">Projects</h2>
+                <a id="github-link-dndn" href="https://github.com/sole0714/dndn_project" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-4 py-2 bg-gray-900 hover:bg-gray-700 text-white text-sm font-semibold rounded-xl transition shadow-sm" aria-label="DnDn GitHub 저장소 새 창에서 열기">
+                    <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.23c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.39.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18A10.9 10.9 0 0 1 12 6.11c.98 0 1.95.13 2.86.39 2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.7 5.4-5.28 5.69.42.36.78 1.06.78 2.13v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+                    <span>GitHub Link</span>
+                </a>
+            </div>
+            <div id="project-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div id="card-dndn" class="card-container bg-white p-8 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md cursor-pointer relative" onclick="toggleCard('dndn')">
+                    <button id="close-btn-dndn" aria-label="DnDn 상세 닫기" class="hidden absolute top-6 right-8 w-9 h-9 bg-gray-100 hover:bg-gray-200 rounded-full transition text-gray-600 font-bold" onclick="event.stopPropagation(); toggleCard('dndn')">×</button>
+                    <div>
+                        <h3 class="text-xl font-bold mb-2">DnDn (든든)</h3>
+                        <p class="text-sm text-gray-600 mb-4">공정·문서·인력·안전·ESG 업무를 연결하는 건설 현장 통합 관리 플랫폼</p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">Spring Boot</span><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">Kubernetes MSA</span><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">Elasticsearch</span><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">Kafka</span><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">Redis</span>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-xl mb-4 border border-gray-100">
+                            <h4 class="text-xs font-bold text-gray-700 uppercase mb-2">My Contributions</h4>
+                            <div class="space-y-1.5 text-xs text-gray-600">
+                                <p>• 문서 업로드·조회·검색·메타데이터 관리</p>
+                                <p>• 마스터 공정표·작업계획·작업지시·공사일보 개발</p>
+                                <p>• Elasticsearch 기반 문서 검색 고도화</p>
+                                <p>• ECK 기반 3-Node Elasticsearch 클러스터 구성</p>
+                                <p>• 일정 조회 과정의 JPA N+1 문제 개선</p>
+                            </div>
+                        </div>
+                        <div class="px-1 mb-4"><h4 class="text-xs font-bold text-gray-400 uppercase mb-1">Team Stack</h4><p class="text-xs text-gray-500 leading-relaxed">프로젝트는 Kubernetes 기반 MSA 환경으로 구성되었으며 Docker, ECK, Jenkins, Gateway, Eureka, Kafka, Redis, Elasticsearch 등을 활용했습니다. 저는 이 중 문서관리, 일정관리, Elasticsearch 검색 고도화와 ECK 기반 Elasticsearch 클러스터 구성을 담당했습니다.</p></div>
+                        <div id="expand-hint-dndn" class="text-blue-600 text-sm font-bold flex items-center gap-1 mt-2">프로젝트 상세 보기 <span aria-hidden="true">↓</span></div>
+                    </div>
+
+                    <div id="detail-dndn" class="hidden detail-content fade-in cursor-default mt-8 border-t border-gray-100 pt-8" onclick="event.stopPropagation()">
+                        <div class="mb-10">
+                            <h3 class="task-section-title">프로젝트 소개</h3>
+                            <div class="task-block">
+                                <p class="par-text mb-3">DnDn은 건설 현장에서 분리되어 관리되던 <strong>공정·문서·인력·안전·ESG 업무를 하나의 흐름으로 연결</strong>하는 통합 관리 플랫폼입니다. 마스터 공정표를 기준으로 작업계획, 작업지시, 공사일보를 이어 관리하고 현장에서 생성되는 문서를 프로젝트와 공종 기준으로 조회·검색할 수 있도록 했습니다.</p>
+                                <p class="par-text mb-3">전체 시스템은 Kubernetes 기반 MSA 환경에서 Gateway와 Eureka로 서비스 진입점과 탐색을 구성하고, 도메인 서비스들이 MariaDB를 사용하며 Kafka, Redis, Elasticsearch, Spring Batch를 목적에 맞게 활용하는 구조입니다.</p>
+                                <p class="par-text">저는 <strong>문서관리와 일정관리 백엔드</strong>를 개발하고, <strong>Elasticsearch 검색 기능을 설계</strong>했으며, <strong>ECK 기반 3-Node Elasticsearch 클러스터를 구성</strong>해 검색 인프라까지 구축했습니다.</p>
+                            </div>
+                        </div>
+
+                        <div class="project-info-section">
+                            <h3 class="task-section-title">프로젝트 정보</h3>
+                            <div class="info-grid">
+                                <div class="info-row"><div class="info-label">Period</div><div class="info-value">2026.04.10 — 2026.06.08</div></div>
+                                <div class="info-row"><div class="info-label">Team</div><div class="info-value">5명</div></div>
+                                <div class="info-row"><div class="info-label">Role</div><div class="info-value"><strong>문서관리·일정관리 백엔드 개발, Elasticsearch 검색 고도화, ECK 기반 Elasticsearch 클러스터 구성</strong></div></div>
+                                <div class="info-row"><div class="info-label">Service</div><div class="info-value">마스터 공정표에서 작업계획·작업지시·공사일보로 이어지는 일정 흐름과 현장 문서를 통합 관리하는 건설 플랫폼</div></div>
+                                <div class="info-row"><div class="info-label">Project Stack</div><div class="info-value">Java, Spring Boot, Spring Security, Spring Data JPA, MariaDB, Docker, Kubernetes, ECK, Elasticsearch, Logstash, Jenkins, Kafka, Redis, Spring Batch, Gateway, Eureka</div></div>
+                                <div class="info-row"><div class="info-label">My Contributions</div><div class="info-value"><strong>Java, Spring Boot, JPA, Elasticsearch 검색 설계, ECK 기반 3-Node Elasticsearch 클러스터 구성, Logstash, Nori, 문서관리, 일정관리</strong></div></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-10">
+                            <h3 class="task-section-title">내가 담당한 기능</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="feature-card"><h4>문서관리</h4><p>문서 업로드, 문서 목록·상세 조회, 조건별 문서 검색, 프로젝트·공종·문서 종류 등 메타데이터 관리를 개발했습니다.</p></div>
+                                <div class="feature-card"><h4>일정관리</h4><p>마스터 공정표를 기준으로 작업계획, 작업지시, 공사일보가 이어지는 현장 일정관리 기능을 개발했습니다.</p></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-10">
+                            <h3 class="task-section-title">담당 영역의 데이터 흐름</h3>
+                            <div class="flow-box">
+<pre>[일정관리]
+Project → MasterSchedule → TradeProcess / Milestone
+        → WorkPlan → WorkOrder → DailyReport
+
+[문서관리]
+문서 업로드 → 파일 저장 + MariaDB 메타데이터
+           → 검색용 데이터 구성 → Elasticsearch Index
+
+[검색]
+검색 조건 → Elasticsearch 전문 검색
+         └─ 장애 시 MariaDB 검색 Fallback</pre>
+                            </div>
+                            <p class="text-xs text-gray-500 leading-relaxed mt-4">전체 요청은 Gateway를 통해 각 도메인 서비스로 전달됩니다. 위 흐름은 그중 제가 직접 개발한 문서·일정·검색 영역의 데이터 처리 과정을 나타냅니다.</p>
+                        </div>
+
+                        <div class="mb-10">
+                            <h3 class="task-section-title">검색 성능 개선 결과</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                                <div class="metric-card"><div class="metric-value">89.7%↓</div><div class="metric-label">평균 응답시간<br>1,265.43ms → 129.98ms</div></div>
+                                <div class="metric-card"><div class="metric-value">3.5×</div><div class="metric-label">처리량<br>62.2 TPS → 219.5 TPS</div></div>
+                                <div class="metric-card"><div class="metric-value">3.6×</div><div class="metric-label">총 처리 요청<br>6,966건 → 25,038건</div></div>
+                            </div>
+                            <p class="text-xs text-gray-500 leading-relaxed">RDB LIKE와 Elasticsearch를 동일한 100 VUser 조건으로 비교한 부하 테스트 결과입니다.</p>
+                        </div>
+
+                        <div class="detailed-task-section">
+                            <h3 class="task-section-title">대표 문제 해결</h3>
+                            <div class="task-block scope-own">
+                                <div class="task-title">1. Elasticsearch 검색 고도화</div>
+                                <div class="par-list">
+                                    <div class="par-item"><div class="par-bullet bullet-problem">문제</div><div class="par-text">파일명과 본문에 `%keyword%` LIKE 검색을 적용하면 데이터가 늘어날수록 인덱스를 활용하기 어려웠고, 건설 전문 용어의 의미 단위 검색과 연관도 정렬도 제공할 수 없었습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-choice">검토</div><div class="par-text">RDB Full-Text Index와 Elasticsearch를 비교했습니다. 문서 종류·공종·날짜 필터와 한국어 본문 검색을 함께 확장해야 했기 때문에 검색 책임을 전담할 Elasticsearch를 선택했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-solution">해결</div><div class="par-text">역색인 기반 전문 검색을 적용하고 제목·본문은 분석 필드, 문서 종류·현장·공종은 정확 일치 필드로 나누어 검색 조건에 맞는 Query를 구성했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-result">결과</div><div class="par-text">동일한 100 VUser에서 평균 응답시간을 1,265.43ms에서 129.98ms로 단축하고 TPS를 62.2에서 219.5로 높였습니다.</div></div>
+                                </div>
+                            </div>
+
+                            <div class="task-block scope-own">
+                                <div class="task-title">2. 로컬 Elasticsearch를 ECK 기반 3-Node 클러스터로 전환</div>
+                                <div class="par-list">
+                                    <div class="par-item"><div class="par-bullet bullet-problem">문제</div><div class="par-text">개발 초기에는 Elasticsearch를 개발 환경별로 실행해 버전과 검색 설정을 동일하게 재현하기 어려웠고, 검색 엔진 실행 상태가 특정 개발 환경에 영향을 받았습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-choice">선택</div><div class="par-text">일반 Deployment로 Stateful 시스템의 노드·스토리지·인증서를 직접 관리하기보다, Elasticsearch 생명주기와 원하는 클러스터 상태를 선언적으로 관리할 수 있는 ECK를 선택했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-solution">구현</div><div class="par-text">Elasticsearch 8.12.0 Custom Resource에 master·data 역할을 겸하는 노드 3개를 구성했습니다. 노드별 Memory 4Gi, CPU request 1·limit 2, JVM Heap 2Gi를 설정하고 <code>volumeClaimTemplates</code>로 노드별 50Gi 볼륨을 선언했습니다. 또한 문서관리 서비스에 ECK가 생성한 TLS 인증서 Secret을 마운트해 Kubernetes 내부 HTTPS Service로 Elasticsearch와 통신하도록 구성했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-result">결과</div><div class="par-text">3개의 master-eligible 노드가 과반수 기반으로 마스터를 선출하며, 단일 master-eligible 노드 장애 시에도 마스터 선출 정족수를 유지할 수 있는 구조를 구성했습니다. 개발 환경과 운영 환경에서 동일한 YAML로 Elasticsearch 구성을 재현할 수 있게 됐습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-limit">한계</div><div class="par-text">로컬 실행보다 구성 복잡도와 자원 사용량이 증가하며, ECK와 3개 노드만으로 완전한 고가용성이 보장되지는 않습니다. 샤드·레플리카, 백업, 노드 배치와 스토리지 장애 대응은 별도로 설계해야 합니다.</div></div>
+                                </div>
+                            </div>
+
+                            <div class="task-block scope-own">
+                                <div class="task-title">3. 일정 조회의 JPA N+1 문제 개선</div>
+                                <div class="par-list">
+                                    <div class="par-item"><div class="par-bullet bullet-problem">문제</div><div class="par-text">마스터 공정과 작업계획을 조회할 때 연관된 공종·상위 계획·작업자 컬렉션을 순회하면서 SELECT가 반복되는 N+1 문제를 확인했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-choice">검토</div><div class="par-text">모든 연관관계를 한 번에 Fetch Join하면 컬렉션 조합에 따른 중복 Row와 Cartesian Product 위험이 있어 관계 특성에 따라 전략을 나눴습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-solution">해결</div><div class="par-text">단건 연관관계는 Fetch Join으로 함께 조회하고, 컬렉션은 Hibernate Batch Fetch 설정으로 묶어서 조회하도록 조정했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-result">결과</div><div class="par-text">연관 엔티티 수만큼 반복되던 조회를 제한된 수의 쿼리로 줄이고 일정 조회 시 DB Connection과 네트워크 왕복 부담을 낮췄습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-limit">증빙</div><div class="par-text">정확한 쿼리 수와 응답시간 전후 로그는 추가로 정리해 수치가 확보된 이후 공개 포트폴리오에 반영할 예정입니다.</div></div>
+                                </div>
+                            </div>
+
+                            <div class="task-block scope-own">
+                                <div class="task-title">4. 문서관리 API 개발</div>
+                                <div class="par-list">
+                                    <div class="par-item"><div class="par-bullet bullet-problem">문제</div><div class="par-text">현장 문서를 파일 목록만으로 관리하면 어떤 프로젝트와 공종에서 생성된 자료인지 파악하기 어렵고, 문서 종류나 날짜를 기준으로 다시 찾기 어려웠습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-choice">판단</div><div class="par-text">파일 저장과 업무 정보를 분리하되 문서 메타데이터가 프로젝트·공종·일정 문맥을 유지하도록 API와 데이터 모델을 구성했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-solution">해결</div><div class="par-text">문서 업로드, 목록·상세 조회, 조건 검색 API를 개발하고 파일 정보와 프로젝트·공종·문서 종류·작성일 메타데이터를 함께 관리했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-result">결과</div><div class="par-text">사용자가 현장 문서를 업무 기준으로 등록하고 다시 찾을 수 있게 했으며, 이후 Elasticsearch 검색 고도화에 활용할 일관된 검색 데이터를 마련했습니다.</div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-10 mb-10">
+                            <h3 class="task-section-title">추가 구현 내용</h3>
+                            <details class="task-block scope-own">
+                                <summary class="task-title cursor-pointer mb-0">검색 기술 상세 보기</summary>
+                                <div class="par-list mt-5">
+                                    <div class="par-item"><div class="par-bullet bullet-choice">Mapping</div><div class="par-text">제목·본문처럼 형태소 분석이 필요한 필드와 문서 종류·현장·공종처럼 정확히 일치해야 하는 필드를 구분해 매핑했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-solution">Nori</div><div class="par-text">Nori 형태소 분석기와 건설 도메인 사용자 사전을 적용해 복합 명사가 의도하지 않은 단위로 분리되는 문제를 보완했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-solution">동의어</div><div class="par-text">현장 표현과 표준 용어가 함께 검색되도록 동의어 그래프를 구성했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-solution">Logstash</div><div class="par-text">MariaDB의 문서 데이터를 Elasticsearch 검색 인덱스와 동기화하는 흐름을 구성했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-limit">Fallback</div><div class="par-text">Elasticsearch 요청 실패 시 MariaDB 조건 검색으로 전환해 제한된 검색 기능을 유지했습니다. 형태소 분석과 연관도 정렬까지 동일하게 제공하지는 않습니다.</div></div>
+                                </div>
+                            </details>
+
+                        </div>
+
+                        <div class="mt-10 mb-10">
+                            <h3 class="task-section-title">팀 아키텍처와 내 기여 범위</h3>
+                            <div class="task-block scope-team">
+                                <p class="par-text mb-3"><strong>프로젝트 전체:</strong> Kubernetes 기반 MSA 환경에서 Docker, Jenkins, Gateway, Eureka, Kafka, Redis, Elasticsearch, Spring Batch 등을 활용했습니다.</p>
+                                <p class="par-text"><strong>직접 담당:</strong> 문서관리 API, 일정관리 API, 일정 조회 쿼리 개선, Elasticsearch 검색 구조, ECK 기반 3-Node Elasticsearch 클러스터 구성, Nori 분석기, 사용자 사전·동의어, Logstash 동기화, RDB 검색 Fallback, 검색 성능 테스트</p>
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <h3 class="task-section-title">회고</h3>
+                            <div class="task-block">
+                                <p class="par-text mb-3">처음에는 Elasticsearch를 붙이면 검색 문제가 대부분 해결될 거라고 생각했습니다. 실제로 구현해 보니 어떤 필드를 형태소 분석할지, 어떤 필드를 정확히 일치시킬지가 검색 품질을 더 크게 좌우했습니다. Nori와 사용자 사전도 적용 자체보다 우리 서비스의 문서와 검색어에 맞게 조정하는 과정이 중요했습니다.</p>
+                                <p class="par-text mb-3">일정 조회에서는 기능이 정상 동작하는 것만 확인했다가 쿼리 로그에서 같은 SELECT가 반복되는 것을 발견했습니다. Fetch Join을 무조건 늘리면 된다고 생각하지 않고 단건 연관관계와 컬렉션을 나눠 조회 전략을 적용하면서, ORM을 사용할수록 실제 실행 쿼리를 확인해야 한다는 것을 배웠습니다.</p>
+                                <p class="par-text mb-3">Elasticsearch는 검색 라이브러리를 연결하는 것만으로 끝나는 기술이 아니라는 점도 배웠습니다. ECK 기반 클러스터를 구성하면서 노드 역할, JVM Heap, 컨테이너 자원, 영구 볼륨, TLS 인증서와 같은 운영 요소를 함께 고려해야 실제 서비스 환경에서 안정적으로 사용할 수 있다는 점을 경험했습니다.</p>
+                                <p class="par-text">문서관리와 일정관리는 별도 기능처럼 보이지만 현장에서는 같은 프로젝트와 공종을 기준으로 이어집니다. API 하나씩만 보는 것보다 사용자가 문서를 등록하고 일정 업무에서 다시 찾는 전체 흐름을 먼저 이해해야 데이터 모델과 검색 구조도 자연스럽게 정리된다는 점이 가장 크게 남았습니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="card-mediqback" class="card-container bg-white p-8 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md cursor-pointer relative" onclick="toggleCard('mediqback')">
+                    <button id="close-btn-mediqback" aria-label="mediqback 상세 닫기" class="hidden absolute top-6 right-8 w-9 h-9 bg-gray-100 hover:bg-gray-200 rounded-full transition text-gray-600 font-bold" onclick="event.stopPropagation(); toggleCard('mediqback')">×</button>
+                    <div>
+                        <h3 class="text-xl font-bold mb-2">mediqback</h3><p class="text-sm text-gray-600 mb-6">의료 기관 맞춤형 백엔드 시스템</p>
+                        <div class="flex flex-wrap gap-2 mb-4"><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">OAuth2</span><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">Security</span><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">API Gateway</span></div>
+                        <div class="bg-gray-50 p-4 rounded-xl mb-4 border border-gray-100"><h4 class="text-xs font-bold text-gray-700 uppercase mb-2">My Contributions</h4><div class="space-y-1.5 text-xs text-gray-600"><p>• OAuth2 기반 통합 인증 서버 구축</p><p>• Spring Security 권한 체계 설계</p></div></div>
+                        <div class="px-1 mb-4"><h4 class="text-xs font-bold text-gray-400 uppercase mb-1">Team Context</h4><p class="text-xs text-gray-500 leading-relaxed">의료 서비스 효율화를 위한 백엔드 인프라 개발</p></div>
+                        <div id="expand-hint-mediqback" class="text-blue-600 text-sm font-bold flex items-center gap-1 mt-2">상세 업무 보기 <span aria-hidden="true">↓</span></div>
+                    </div>
+                    <div id="detail-mediqback" class="hidden detail-content fade-in cursor-default mt-8 border-t border-gray-100 pt-8" onclick="event.stopPropagation()">
+                        <h3 class="task-section-title">상세 업무</h3>
+                        <div class="task-block"><div class="task-title">1. Spring Security & OAuth2 통합 인증 및 인가 체계 설계</div><div class="par-list"><div class="par-item"><div class="par-bullet bullet-problem">문제</div><div class="par-text">플랫폼별 인증 로직이 파편화되고 역할별 접근 제어가 부족했습니다.</div></div><div class="par-item"><div class="par-bullet bullet-solution">해결</div><div class="par-text">OAuth2로 인증을 일원화하고 Spring Security 필터 체인으로 인가를 분리했습니다.</div></div><div class="par-item"><div class="par-bullet bullet-result">결과</div><div class="par-text">권한 없는 접근을 차단하고 확장 가능한 인증 구조를 구성했습니다.</div></div></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="experience" class="py-20">
+            <h2 class="text-3xl font-bold mb-8">Experience</h2>
+            <div class="relative border-l-2 border-gray-200 ml-3 space-y-10">
+                <div class="relative pl-8">
+                    <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-[#88a8d1] border-4 border-[#f9f9f9]"></span>
+                    <p class="text-sm font-semibold text-[#5f82af] mb-1">2017.03 ~ 2019.02</p>
+                    <h3 class="text-xl font-bold text-gray-900">서일대학교</h3>
+                    <p class="mt-2 text-gray-600">실내디자인과 · 졸업 </p>
+                </div>
+
+                <div class="relative pl-8">
+                    <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-[#88a8d1] border-4 border-[#f9f9f9]"></span>
+                    <p class="text-sm font-semibold text-[#5f82af] mb-1">2023.03 ~ 2024.01</p>
+                    <h3 class="text-xl font-bold text-gray-900">에솜 주식회사</h3>
+                    <p class="mt-2 text-gray-600">Si사업부문 현장수행팀 · 사원</p>
+                </div>
+
+                <div class="relative pl-8">
+                    <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-[#88a8d1] border-4 border-[#f9f9f9]"></span>
+                    <p class="text-sm font-semibold text-[#5f82af] mb-1">2024.09 ~ 2025.05</p>
+                    <h3 class="text-xl font-bold text-gray-900">김주리디자인스튜디오</h3>
+                    <p class="mt-2 text-gray-600">현장시공팀 · 사원</p>
+                </div>
+
+                <div class="relative pl-8">
+                    <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-[#88a8d1] border-4 border-[#f9f9f9]"></span>
+                    <p class="text-sm font-semibold text-[#5f82af] mb-1">2025.12 ~ 2026.06</p>
+                    <h3 class="text-xl font-bold text-gray-900">한화 Beyond SW Camp</h3>
+                    <p class="mt-2 text-gray-600">우수 수료생</p>
+                </div>
+            </div>
+        </section>
+        <section id="contact" class="py-20">
+            <h2 class="text-3xl font-bold mb-8">Contact</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Email</p>
+                    <p class="text-lg font-semibold text-gray-600">sole.lhb@gmail.com</p>
+                </div>
+                <div class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Phone</p>
+                    <p class="text-lg font-semibold text-gray-600">010-9983-5554</p>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <script>
+        function toggleResume() {
+            const content = document.getElementById('resume-content');
+            const btn = document.getElementById('resume-btn');
+            const willOpen = content.classList.contains('hidden');
+            content.classList.toggle('hidden', !willOpen);
+            content.classList.toggle('block', willOpen);
+            btn.textContent = willOpen ? '이력서 닫기' : '이력서 열람하기';
+        }
         const sections = document.querySelectorAll('section');
-        const navItems = document.querySelectorAll('.nav-item');
-
+        const navLinks = document.querySelectorAll('.nav-link');
         window.addEventListener('scroll', () => {
             let current = '';
-            sections.forEach(section => {
-                const sectionTop = section.offsetTop;
-                if (pageYOffset >= sectionTop - 100) {
-                    current = section.getAttribute('id');
-                }
-            });
-
-            navItems.forEach(item => {
-                item.classList.remove('active');
-                if (item.getAttribute('href').includes(current)) {
-                    item.classList.add('active');
-                }
-            });
+            sections.forEach(section => { if (window.scrollY >= section.offsetTop - 150) current = section.id; });
+            navLinks.forEach(link => { link.classList.remove('active'); if (link.getAttribute('href') === `#${current}`) link.classList.add('active'); });
         });
-
-        // 모달 열기
-        function openModal(id) {
-            const modal = document.getElementById(id);
-            modal.style.display = 'block';
-            setTimeout(() => modal.classList.add('show'), 10);
-        }
-
-        // 모달 닫기
-        function closeModal(id) {
-            const modal = document.getElementById(id);
-            modal.classList.remove('show');
-            setTimeout(() => modal.style.display = 'none', 300);
-        }
-
-        // 배경 클릭 시 닫기
-        window.onclick = function(event) {
-            if (event.target.classList.contains('modal')) {
-                closeModal(event.target.id);
+        function toggleCard(cardId) {
+            const card = document.getElementById(`card-${cardId}`);
+            const detail = document.getElementById(`detail-${cardId}`);
+            const hint = document.getElementById(`expand-hint-${cardId}`);
+            const closeBtn = document.getElementById(`close-btn-${cardId}`);
+            const githubLink = document.getElementById('github-link-dndn');
+            const isOpen = card.classList.contains('expanded');
+            if (isOpen) {
+                card.classList.remove('expanded', 'md:col-span-2', 'bg-gray-50', 'cursor-default');
+                card.classList.add('bg-white', 'hover:shadow-md', 'cursor-pointer');
+                detail.classList.add('hidden'); detail.classList.remove('block'); hint.classList.remove('hidden'); closeBtn.classList.add('hidden');
+                if (cardId === 'dndn') githubLink.classList.add('hidden');
+                document.querySelectorAll('.card-container').forEach(item => item.style.display = 'block');
+                setTimeout(() => document.getElementById('projects').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+            } else {
+                card.classList.add('expanded', 'md:col-span-2', 'bg-gray-50', 'cursor-default');
+                card.classList.remove('bg-white', 'hover:shadow-md', 'cursor-pointer');
+                detail.classList.remove('hidden'); detail.classList.add('block'); hint.classList.add('hidden'); closeBtn.classList.remove('hidden');
+                githubLink.classList.toggle('hidden', cardId !== 'dndn');
+                document.querySelectorAll('.card-container').forEach(item => { if (item.id !== `card-${cardId}`) item.style.display = 'none'; });
+                setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
             }
         }
     </script>
