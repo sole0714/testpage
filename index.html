@@ -16,10 +16,14 @@
         .detail-content::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
         .detail-content::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 10px; }
         .project-info-section { margin-bottom: 40px; }
-        .info-grid { display: flex; flex-direction: column; gap: 14px; }
-        .info-row { display: grid; grid-template-columns: 130px 1fr; align-items: start; }
-        .info-label { font-size: 0.85rem; font-weight: 700; color: #a0aec0; text-transform: uppercase; letter-spacing: 1px; }
-        .info-value { font-size: 0.95rem; color: #333; line-height: 1.55; }
+        .info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .info-row { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 18px; background: #f8fafc; border: 1px solid #edf2f7; border-radius: 14px; }
+        .info-row-wide { grid-column: 1 / -1; }
+        .info-label { font-size: 0.75rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+        .info-value { font-size: 0.95rem; color: #334155; line-height: 1.65; word-break: keep-all; overflow-wrap: break-word; }
+        .info-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+        .info-tag { display: inline-flex; align-items: center; padding: 6px 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; color: #475569; font-size: 0.78rem; font-weight: 600; line-height: 1.3; }
+        .info-tag-own { background: #eff6ff; border-color: #dbeafe; color: #47678f; }
         .task-section-title { font-size: 1.4rem; font-weight: 800; color: #111; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 2px solid #edf2f7; }
         .task-block { background: #fff; border: 1px solid #edf2f7; border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
         .task-title { font-size: 1.05rem; font-weight: 800; color: #2d3748; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid #f7fafc; }
@@ -42,7 +46,8 @@
         .scope-own { border-left: 4px solid #88a8d1; }
         .scope-team { border-left: 4px solid #d1d5db; }
         @media (max-width: 640px) {
-            .info-row { grid-template-columns: 1fr; gap: 4px; }
+            .info-grid { grid-template-columns: 1fr; }
+            .info-row-wide { grid-column: auto; }
             .par-item { align-items: flex-start; }
             header .nav-link { padding-left: 0.65rem; padding-right: 0.65rem; }
         }
@@ -84,7 +89,7 @@
                         <div class="bg-gray-50 border border-gray-100 rounded-2xl p-6 space-y-4">
                             <h5 class="font-bold text-gray-800">[데이터 특성을 고려한 쿼리 튜닝과 검색 엔진 고도화]</h5>
                             <p>단순한 기능 구현을 넘어, 데이터의 규모와 연관 관계를 분석하여 병목을 해결하고 최적의 조회 성능을 이끌어내는 역량을 갖추고 있습니다.</p>
-                            <p>'DnDn' 플랫폼 개발 당시, 대용량 문서 검색 시 RDBMS의 LIKE 쿼리 한계로 인해 타임아웃이 발생하는 문제가 있었습니다. 이를 극복하고자 건설 현장의 전문 용어를 처리할 수 있는 한글 형태소 분석기(Nori)가 적용된 Elasticsearch를 선제적으로 도입했습니다. 그 결과, 평균 응답 시간을 9,318ms에서 129ms로 약 98.6% 단축하며 대규모 데이터 환경에서도 지연 없는 쾌적한 검색 시스템을 구축했습니다.또한, 다중 공정 데이터 조회 과정에서 발생하는 N+1 문제를 튜닝한 경험이 있습니다. 무작정 Fetch Join을 적용할 경우 카테시안 곱으로 인한 메모리(OOM) 부하가 발생할 수 있다고 판단했습니다. 이에 데이터 특성에 맞춰 1:1 관계는 Fetch Join으로, 1:N 관계는 @BatchSize를 활용한 IN 절 조회로 전략을 분리했습니다. 이를 통해 수백 번 호출되던 쿼리를 2~3개로 압축하여 DB 커넥션 고갈을 방지하고 서버의 응답 속도를 대폭 향상시켰습니다.</p>
+                            <p>'DnDn' 플랫폼 개발 당시, 대용량 문서 검색 시 RDBMS의 LIKE 쿼리 한계로 인해 응답이 지연되는 문제가 있었습니다. 건설 현장의 전문 용어를 처리하기 위해 한글 형태소 분석기(Nori)를 적용한 Elasticsearch 검색을 구현했습니다. 기존 RDB LIKE 검색과 Elasticsearch를 동일한 100 VUser 조건에서 비교한 결과, 평균 응답 시간을 1,265.43ms에서 129.98ms로 약 89.7% 단축하고 TPS를 62.2에서 219.5로 높였습니다. 또한, 다중 공정 데이터 조회 과정에서 발생하는 N+1 문제를 튜닝한 경험이 있습니다. 무작정 Fetch Join을 적용할 경우 Cartesian Product로 인한 메모리 부하가 발생할 수 있다고 판단했습니다. 이에 데이터 특성에 맞춰 1:1 관계는 Fetch Join으로, 1:N 관계는 @BatchSize를 활용한 IN 절 조회로 전략을 분리했습니다. 이를 통해 반복 조회를 제한된 수의 쿼리로 줄여 DB 접근과 네트워크 왕복 부담을 낮췄습니다.</p>
                         </div>
                     </section>
 
@@ -145,22 +150,22 @@
                                 <h5 class="text-lg font-bold text-gray-900">1. 성격 및 가치관</h5>
                                 <p class="font-bold text-gray-800">['왜?'를 묻는 습관, 본질을 파고드는 개발자]</p>
                                 <p>표면적인 결과에 타협하지 않고, 숨겨진 근본적인 원리를 파악하려는 성향이 있습니다. 과거 인테리어 현장 시공팀에서 근무하며 기초부터 마감까지 3차에 걸쳐 꼼꼼히 교차 검증하는 습관을 길렀습니다. "어떻게 하면 더 완성도 높은 결과를 낼까?"를 고민하며 책임감 있게 일해왔습니다.</p>
-                                <p>이러한 완벽을 기하는 태도는 개발 과정에도 이어집니다. 단순히 기능 구현에 만족하지 않고 '더 효율적인 코드와 아키텍처' 를 끊임없이 고민합니다. 또한, 동료와의 피드백을 방어적으로 대하지 않고 열린 자세로 수용합니다. 서로의 방식을 객관적으로 비교해 프로젝트에 가장 효율적인 방안을 도출해 내한발자국 물러서기도 하며 나아가기도 하는 유연한 소통 능력은 저만의 강력한 무기입니다.</p>
+                                <p>이러한 완벽을 기하는 태도는 개발 과정에도 이어집니다. 단순히 기능 구현에 만족하지 않고 '더 효율적인 코드와 아키텍처'를 끊임없이 고민합니다. 또한, 동료와의 피드백을 방어적으로 대하지 않고 열린 자세로 수용합니다. 서로의 방식을 객관적으로 비교해 프로젝트에 가장 효율적인 방안을 도출하고, 한 발짝 물러서기도 하며 나아가기도 하는 유연한 소통 능력은 저만의 강력한 무기입니다.</p>
                             </div>
 
                             <div class="bg-gray-50 border border-gray-100 rounded-2xl p-6 space-y-4">
                                 <h5 class="text-lg font-bold text-gray-900">2. 성공 경험</h5>
-                                <p class="font-bold text-gray-800">[98.6% 성능 개선: Elasticsearch 도입으로 한계를 넘다]</p>
-                                <p>건설 현장 관리 플랫폼 'DnDn' 개발 당시, 대용량 문서 검색에서 9초(9,318ms) 이상의 심각한 타임아웃 지연이 발생했습니다. 기존 RDBMS 튜닝을 시도했으나, 데이터가 쌓일수록 LIKE 검색의 근본적 한계와 건설 전문 용어 형태소 분석의 어려움에 부딪혔습니다.</p>
-                                <p>현장 사용자의 불편을 해결하기 위해 한글 형태소 분석기(Nori)가 적용된 Elasticsearch를 선제적으로 도입했습니다. Logstash를 활용해 데이터 동기화 파이프라인을 구축하고, 혹시 모를 장애에 대비해 RDBMS 우회(Fallback) 로직을 추가하여 시스템의 단일 장애점(SPOF) 리스크까지 방어했습니다.</p>
-                                <p>결과적으로 검색 응답 시간을 129ms로 단축하며 98.6%의 성능 개선을 이뤄냈습니다. 비즈니스 요구사항에 맞는 최적의 기술을 주도적으로 찾아 시스템에 안착시키는 끈기와 책임감을 배웠습니다.</p>
+                                <p class="font-bold text-gray-800">[89.7% 응답시간 개선: Elasticsearch 도입으로 검색 한계 보완]</p>
+                                <p>건설 현장 관리 플랫폼 'DnDn' 개발 당시, 데이터가 쌓일수록 RDBMS LIKE 검색의 응답이 지연되고 건설 전문 용어를 의미 단위로 검색하기 어려운 문제가 있었습니다.</p>
+                                <p>한글 형태소 분석기(Nori)를 적용한 Elasticsearch 검색을 구현하고, Logstash를 활용해 데이터 동기화 파이프라인을 구축했습니다. 또한 Elasticsearch 장애 상황에 대비한 MariaDB 검색 Fallback 구조를 설계했습니다. 해당 구조는 향후 적용을 위한 제안 단계이며 현재는 미구현 상태입니다.</p>
+                                <p>기존 RDB LIKE 검색과 Elasticsearch를 동일한 100 VUser 조건으로 비교한 결과, 평균 응답 시간을 1,265.43ms에서 129.98ms로 약 89.7% 단축하고 TPS를 62.2에서 219.5로 높였습니다. 문제에 맞는 기술을 선택하고 검증 가능한 수치로 효과를 확인하는 경험을 쌓았습니다.</p>
                             </div>
                             <p class="text-right text-gray-500">-end</p>
                         </div>
                     </section>
                 </div>
-                <button onclick="toggleResume()" class="mt-6 text-gray-500 hover:text-gray-800 font-bold">닫기</button>
             </div>
+            <button id="resume-close-btn" onclick="toggleResume()" aria-label="이력서 닫기" title="이력서 닫기" class="hidden fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-[60] w-12 h-24 bg-white hover:bg-gray-50 border border-gray-200 text-gray-500 rounded-xl shadow-sm hover:shadow-md transition font-bold text-sm items-center justify-center"><span class="flex flex-col items-center gap-1 leading-none"><span>닫</span><span>기</span></span></button>
         </section>
 
         <section id="about" class="py-20">
@@ -201,15 +206,16 @@
                 <h2 class="text-3xl font-bold">Projects</h2>
                 <a id="github-link-dndn" href="https://github.com/sole0714/dndn_project" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-4 py-2 bg-gray-900 hover:bg-gray-700 text-white text-sm font-semibold rounded-xl transition shadow-sm" aria-label="DnDn GitHub 저장소 새 창에서 열기">
                     <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.23c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.39.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18A10.9 10.9 0 0 1 12 6.11c.98 0 1.95.13 2.86.39 2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.7 5.4-5.28 5.69.42.36.78 1.06.78 2.13v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
-                    <span>GitHub Link</span>
+                    <span>GitHub Repository</span>
                 </a>
             </div>
             <div id="project-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div id="card-dndn" class="card-container bg-white p-8 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md cursor-pointer relative" onclick="toggleCard('dndn')">
-                    <button id="close-btn-dndn" aria-label="DnDn 상세 닫기" class="hidden absolute top-6 right-8 w-9 h-9 bg-gray-100 hover:bg-gray-200 rounded-full transition text-gray-600 font-bold" onclick="event.stopPropagation(); toggleCard('dndn')">×</button>
+                    <button id="close-btn-dndn" aria-label="DnDn 상세 닫기" title="DnDn 상세 닫기" class="hidden fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-[60] w-12 h-24 bg-white hover:bg-gray-50 border border-gray-200 text-gray-500 rounded-xl shadow-sm hover:shadow-md transition font-bold text-sm items-center justify-center" onclick="event.stopPropagation(); toggleCard('dndn')"><span class="flex flex-col items-center gap-1 leading-none"><span>닫</span><span>기</span></span></button>
                     <div>
                         <h3 class="text-xl font-bold mb-2">DnDn (든든)</h3>
                         <p class="text-sm text-gray-600 mb-4">공정·문서·인력·안전·ESG 업무를 연결하는 건설 현장 통합 관리 플랫폼</p>
+                        <h4 class="text-xs font-bold text-gray-400 uppercase mb-1">Team Tech Stack</h4>
                         <div class="flex flex-wrap gap-2 mb-4">
                             <span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">Spring Boot</span><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">Kubernetes MSA</span><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">Elasticsearch</span><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">Kafka</span><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">Redis</span>
                         </div>
@@ -223,7 +229,7 @@
                                 <p>• 일정 조회 과정의 JPA N+1 문제 개선</p>
                             </div>
                         </div>
-                        <div class="px-1 mb-4"><h4 class="text-xs font-bold text-gray-400 uppercase mb-1">Team Stack</h4><p class="text-xs text-gray-500 leading-relaxed">프로젝트는 Kubernetes 기반 MSA 환경으로 구성되었으며 Docker, ECK, Jenkins, Gateway, Eureka, Kafka, Redis, Elasticsearch 등을 활용했습니다. 저는 이 중 문서관리, 일정관리, Elasticsearch 검색 고도화와 ECK 기반 Elasticsearch 클러스터 구성을 담당했습니다.</p></div>
+                        <div class="px-1 mb-4"><h4 class="text-xs font-bold text-gray-400 uppercase mb-1">Team Tech Stack</h4><p class="text-xs text-gray-500 leading-relaxed">프로젝트는 Kubernetes 기반 MSA 환경으로 구성되었으며 Docker, ECK, Jenkins, Gateway, Eureka, Kafka, Redis, Elasticsearch 등을 활용했습니다. 저는 이 중 문서관리, 일정관리, Elasticsearch 검색 고도화와 ECK 기반 Elasticsearch 클러스터 구성을 담당했습니다.</p></div>
                         <div id="expand-hint-dndn" class="text-blue-600 text-sm font-bold flex items-center gap-1 mt-2">프로젝트 상세 보기 <span aria-hidden="true">↓</span></div>
                     </div>
 
@@ -242,10 +248,10 @@
                             <div class="info-grid">
                                 <div class="info-row"><div class="info-label">Period</div><div class="info-value">2026.04.10 — 2026.06.08</div></div>
                                 <div class="info-row"><div class="info-label">Team</div><div class="info-value">5명</div></div>
-                                <div class="info-row"><div class="info-label">Role</div><div class="info-value"><strong>문서관리·일정관리 백엔드 개발, Elasticsearch 검색 고도화, ECK 기반 Elasticsearch 클러스터 구성</strong></div></div>
-                                <div class="info-row"><div class="info-label">Service</div><div class="info-value">마스터 공정표에서 작업계획·작업지시·공사일보로 이어지는 일정 흐름과 현장 문서를 통합 관리하는 건설 플랫폼</div></div>
-                                <div class="info-row"><div class="info-label">Project Stack</div><div class="info-value">Java, Spring Boot, Spring Security, Spring Data JPA, MariaDB, Docker, Kubernetes, ECK, Elasticsearch, Logstash, Jenkins, Kafka, Redis, Spring Batch, Gateway, Eureka</div></div>
-                                <div class="info-row"><div class="info-label">My Contributions</div><div class="info-value"><strong>Java, Spring Boot, JPA, Elasticsearch 검색 설계, ECK 기반 3-Node Elasticsearch 클러스터 구성, Logstash, Nori, 문서관리, 일정관리</strong></div></div>
+                                <div class="info-row info-row-wide"><div class="info-label">Role</div><div class="info-value info-tags"><span class="info-tag info-tag-own">문서관리·일정관리 백엔드 개발</span><span class="info-tag info-tag-own">Elasticsearch 검색 고도화</span><span class="info-tag info-tag-own">ECK 기반 Elasticsearch 클러스터 구성</span></div></div>
+                                <div class="info-row info-row-wide"><div class="info-label">Service</div><div class="info-value">마스터 공정표에서 작업계획·작업지시·공사일보로 이어지는 일정 흐름과 현장 문서를 통합 관리하는 건설 플랫폼</div></div>
+                                <div class="info-row info-row-wide"><div class="info-label">Project Stack</div><div class="info-value info-tags"><span class="info-tag">Java</span><span class="info-tag">Spring Boot</span><span class="info-tag">Spring Security</span><span class="info-tag">Spring Data JPA</span><span class="info-tag">MariaDB</span><span class="info-tag">Docker</span><span class="info-tag">Kubernetes</span><span class="info-tag">ECK</span><span class="info-tag">Elasticsearch</span><span class="info-tag">Logstash</span><span class="info-tag">Jenkins</span><span class="info-tag">Kafka</span><span class="info-tag">Redis</span><span class="info-tag">Spring Batch</span><span class="info-tag">Gateway</span><span class="info-tag">Eureka</span></div></div>
+                                <div class="info-row info-row-wide"><div class="info-label">My Contributions</div><div class="info-value info-tags"><span class="info-tag info-tag-own">Java</span><span class="info-tag info-tag-own">Spring Boot</span><span class="info-tag info-tag-own">JPA</span><span class="info-tag info-tag-own">Elasticsearch 검색 설계</span><span class="info-tag info-tag-own">ECK 기반 3-Node Elasticsearch 클러스터 구성</span><span class="info-tag info-tag-own">Logstash</span><span class="info-tag info-tag-own">Nori</span><span class="info-tag info-tag-own">문서관리</span><span class="info-tag info-tag-own">일정관리</span></div></div>
                             </div>
                         </div>
 
@@ -270,7 +276,8 @@ Project → MasterSchedule → TradeProcess / Milestone
 
 [검색]
 검색 조건 → Elasticsearch 전문 검색
-         └─ 장애 시 MariaDB 검색 Fallback</pre>
+         └─ 장애 시 MariaDB 조건 검색 Fallback 설계
+             (설계 및 제안 / 미구현)</pre>
                             </div>
                             <p class="text-xs text-gray-500 leading-relaxed mt-4">전체 요청은 Gateway를 통해 각 도메인 서비스로 전달됩니다. 위 흐름은 그중 제가 직접 개발한 문서·일정·검색 영역의 데이터 처리 과정을 나타냅니다.</p>
                         </div>
@@ -290,7 +297,7 @@ Project → MasterSchedule → TradeProcess / Milestone
                             <div class="task-block scope-own">
                                 <div class="task-title">1. Elasticsearch 검색 고도화</div>
                                 <div class="par-list">
-                                    <div class="par-item"><div class="par-bullet bullet-problem">문제</div><div class="par-text">파일명과 본문에 `%keyword%` LIKE 검색을 적용하면 데이터가 늘어날수록 인덱스를 활용하기 어려웠고, 건설 전문 용어의 의미 단위 검색과 연관도 정렬도 제공할 수 없었습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-problem">문제</div><div class="par-text">파일명과 본문에 `%keyword%` LIKE 검색을 적용하면 데이터가 늘어날수록 인덱스를 활용하기 어려웠습니다. 또한 건설 현장의 복합 명사와 전문 용어는 일반적인 문자열 검색이나 기본 분석기만으로 사용자가 기대하는 의미 단위 검색 결과를 제공하기 어려웠고, 연관도 정렬도 지원할 수 없었습니다.</div></div>
                                     <div class="par-item"><div class="par-bullet bullet-choice">검토</div><div class="par-text">RDB Full-Text Index와 Elasticsearch를 비교했습니다. 문서 종류·공종·날짜 필터와 한국어 본문 검색을 함께 확장해야 했기 때문에 검색 책임을 전담할 Elasticsearch를 선택했습니다.</div></div>
                                     <div class="par-item"><div class="par-bullet bullet-solution">해결</div><div class="par-text">역색인 기반 전문 검색을 적용하고 제목·본문은 분석 필드, 문서 종류·현장·공종은 정확 일치 필드로 나누어 검색 조건에 맞는 Query를 구성했습니다.</div></div>
                                     <div class="par-item"><div class="par-bullet bullet-result">결과</div><div class="par-text">동일한 100 VUser에서 평균 응답시간을 1,265.43ms에서 129.98ms로 단축하고 TPS를 62.2에서 219.5로 높였습니다.</div></div>
@@ -315,7 +322,7 @@ Project → MasterSchedule → TradeProcess / Milestone
                                     <div class="par-item"><div class="par-bullet bullet-choice">검토</div><div class="par-text">모든 연관관계를 한 번에 Fetch Join하면 컬렉션 조합에 따른 중복 Row와 Cartesian Product 위험이 있어 관계 특성에 따라 전략을 나눴습니다.</div></div>
                                     <div class="par-item"><div class="par-bullet bullet-solution">해결</div><div class="par-text">단건 연관관계는 Fetch Join으로 함께 조회하고, 컬렉션은 Hibernate Batch Fetch 설정으로 묶어서 조회하도록 조정했습니다.</div></div>
                                     <div class="par-item"><div class="par-bullet bullet-result">결과</div><div class="par-text">연관 엔티티 수만큼 반복되던 조회를 제한된 수의 쿼리로 줄이고 일정 조회 시 DB Connection과 네트워크 왕복 부담을 낮췄습니다.</div></div>
-                                    <div class="par-item"><div class="par-bullet bullet-limit">증빙</div><div class="par-text">정확한 쿼리 수와 응답시간 전후 로그는 추가로 정리해 수치가 확보된 이후 공개 포트폴리오에 반영할 예정입니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-limit">증빙</div><div class="par-text">Hibernate SQL 로그를 통해 반복 SELECT가 제한된 수의 쿼리로 줄어든 것을 확인했습니다.</div></div>
                                 </div>
                             </div>
 
@@ -339,7 +346,7 @@ Project → MasterSchedule → TradeProcess / Milestone
                                     <div class="par-item"><div class="par-bullet bullet-solution">Nori</div><div class="par-text">Nori 형태소 분석기와 건설 도메인 사용자 사전을 적용해 복합 명사가 의도하지 않은 단위로 분리되는 문제를 보완했습니다.</div></div>
                                     <div class="par-item"><div class="par-bullet bullet-solution">동의어</div><div class="par-text">현장 표현과 표준 용어가 함께 검색되도록 동의어 그래프를 구성했습니다.</div></div>
                                     <div class="par-item"><div class="par-bullet bullet-solution">Logstash</div><div class="par-text">MariaDB의 문서 데이터를 Elasticsearch 검색 인덱스와 동기화하는 흐름을 구성했습니다.</div></div>
-                                    <div class="par-item"><div class="par-bullet bullet-limit">Fallback</div><div class="par-text">Elasticsearch 요청 실패 시 MariaDB 조건 검색으로 전환해 제한된 검색 기능을 유지했습니다. 형태소 분석과 연관도 정렬까지 동일하게 제공하지는 않습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-limit">Fallback</div><div class="par-text">Elasticsearch 장애 시 MariaDB 조건 검색으로 전환하는 Fallback 구조를 설계하고 제안했습니다. 형태소 분석과 연관도 정렬은 동일하게 제공할 수 없으며, 현재는 미구현 상태입니다.</div></div>
                                 </div>
                             </details>
 
@@ -349,7 +356,7 @@ Project → MasterSchedule → TradeProcess / Milestone
                             <h3 class="task-section-title">팀 아키텍처와 내 기여 범위</h3>
                             <div class="task-block scope-team">
                                 <p class="par-text mb-3"><strong>프로젝트 전체:</strong> Kubernetes 기반 MSA 환경에서 Docker, Jenkins, Gateway, Eureka, Kafka, Redis, Elasticsearch, Spring Batch 등을 활용했습니다.</p>
-                                <p class="par-text"><strong>직접 담당:</strong> 문서관리 API, 일정관리 API, 일정 조회 쿼리 개선, Elasticsearch 검색 구조, ECK 기반 3-Node Elasticsearch 클러스터 구성, Nori 분석기, 사용자 사전·동의어, Logstash 동기화, RDB 검색 Fallback, 검색 성능 테스트</p>
+                                <p class="par-text"><strong>직접 담당:</strong> 문서관리 API, 일정관리 API, 일정 조회 쿼리 개선, Elasticsearch 검색 구조, ECK 기반 3-Node Elasticsearch 클러스터 구성, Nori 분석기, 사용자 사전·동의어, Logstash 동기화, MariaDB 검색 Fallback 설계 및 제안, 검색 성능 테스트</p>
                             </div>
                         </div>
 
@@ -366,17 +373,138 @@ Project → MasterSchedule → TradeProcess / Milestone
                 </div>
 
                 <div id="card-mediqback" class="card-container bg-white p-8 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md cursor-pointer relative" onclick="toggleCard('mediqback')">
-                    <button id="close-btn-mediqback" aria-label="mediqback 상세 닫기" class="hidden absolute top-6 right-8 w-9 h-9 bg-gray-100 hover:bg-gray-200 rounded-full transition text-gray-600 font-bold" onclick="event.stopPropagation(); toggleCard('mediqback')">×</button>
+                    <button id="close-btn-mediqback" aria-label="mediqback 상세 닫기" title="mediqback 상세 닫기" class="hidden fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-[60] w-12 h-24 bg-white hover:bg-gray-50 border border-gray-200 text-gray-500 rounded-xl shadow-sm hover:shadow-md transition font-bold text-sm items-center justify-center" onclick="event.stopPropagation(); toggleCard('mediqback')"><span class="flex flex-col items-center gap-1 leading-none"><span>닫</span><span>기</span></span></button>
                     <div>
-                        <h3 class="text-xl font-bold mb-2">mediqback</h3><p class="text-sm text-gray-600 mb-6">의료 기관 맞춤형 백엔드 시스템</p>
-                        <div class="flex flex-wrap gap-2 mb-4"><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">OAuth2</span><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">Security</span><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">API Gateway</span></div>
-                        <div class="bg-gray-50 p-4 rounded-xl mb-4 border border-gray-100"><h4 class="text-xs font-bold text-gray-700 uppercase mb-2">My Contributions</h4><div class="space-y-1.5 text-xs text-gray-600"><p>• OAuth2 기반 통합 인증 서버 구축</p><p>• Spring Security 권한 체계 설계</p></div></div>
-                        <div class="px-1 mb-4"><h4 class="text-xs font-bold text-gray-400 uppercase mb-1">Team Context</h4><p class="text-xs text-gray-500 leading-relaxed">의료 서비스 효율화를 위한 백엔드 인프라 개발</p></div>
-                        <div id="expand-hint-mediqback" class="text-blue-600 text-sm font-bold flex items-center gap-1 mt-2">상세 업무 보기 <span aria-hidden="true">↓</span></div>
+                        <h3 class="text-xl font-bold mb-2">MediQ (메디큐)</h3>
+                        <p class="text-sm text-gray-600 mb-4">병원 탐색부터 사전 문진, 예약·결제와 대기 접수까지 연결하는 의료 서비스 플랫폼</p>
+                        <h4 class="text-xs font-bold text-gray-400 uppercase mb-1">Team Tech Stack</h4>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">Spring Boot</span><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">Spring Security</span><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">JWT</span><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">JPA</span><span class="px-2 py-1 bg-gray-100 text-xs rounded-md text-gray-600">PortOne</span>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-xl mb-4 border border-gray-100">
+                            <h4 class="text-xs font-bold text-gray-700 uppercase mb-2">My Contributions</h4>
+                            <div class="space-y-1.5 text-xs text-gray-600">
+                                <p>• 일반 사용자·병원 관계자 회원가입 및 로그인</p>
+                                <p>• JWT 발급·검증과 인증 필터 구현</p>
+                                <p>• 사용자 유형별 권한 분리 및 접근 제어</p>
+                                <p>• 사용자 정보 조회·수정 권한 검증</p>
+                                <p>• PortOne 기반 예약금 결제 및 서버 검증</p>
+                            </div>
+                        </div>
+                        <div class="px-1 mb-4"><h4 class="text-xs font-bold text-gray-400 uppercase mb-1">Team Context</h4><p class="text-xs text-gray-500 leading-relaxed">Vue 기반 사용자 화면과 Spring Boot·MariaDB 백엔드에 카카오 지도, OAuth2, PortOne, Web Push를 연동했습니다. 저는 인증·인가와 결제 영역을 담당했습니다.</p></div>
+                        <div id="expand-hint-mediqback" class="text-blue-600 text-sm font-bold flex items-center gap-1 mt-2">프로젝트 상세 보기 <span aria-hidden="true">↓</span></div>
                     </div>
                     <div id="detail-mediqback" class="hidden detail-content fade-in cursor-default mt-8 border-t border-gray-100 pt-8" onclick="event.stopPropagation()">
-                        <h3 class="task-section-title">상세 업무</h3>
-                        <div class="task-block"><div class="task-title">1. Spring Security & OAuth2 통합 인증 및 인가 체계 설계</div><div class="par-list"><div class="par-item"><div class="par-bullet bullet-problem">문제</div><div class="par-text">플랫폼별 인증 로직이 파편화되고 역할별 접근 제어가 부족했습니다.</div></div><div class="par-item"><div class="par-bullet bullet-solution">해결</div><div class="par-text">OAuth2로 인증을 일원화하고 Spring Security 필터 체인으로 인가를 분리했습니다.</div></div><div class="par-item"><div class="par-bullet bullet-result">결과</div><div class="par-text">권한 없는 접근을 차단하고 확장 가능한 인증 구조를 구성했습니다.</div></div></div></div>
+                        <div class="mb-10">
+                            <h3 class="task-section-title">프로젝트 소개</h3>
+                            <div class="task-block">
+                                <p class="par-text mb-3">MediQ는 사용자가 주변 병원을 탐색하고 <strong>사전 문진, 예약금 결제, 병원 대기 접수와 의료 이용 내역 확인</strong>까지 하나의 서비스에서 처리할 수 있도록 구성한 의료 플랫폼입니다.</p>
+                                <p class="par-text mb-3">일반 사용자와 병원 관계자가 같은 서비스에 접근하지만 수행하는 업무가 다르기 때문에 사용자 유형을 구분한 회원 체계와 서버 측 인증·인가 구조가 필요했습니다.</p>
+                                <p class="par-text">저는 <strong>일반 사용자·병원 관계자 회원가입과 로그인</strong>, <strong>JWT 기반 인증 필터와 역할별 접근 제어</strong>, <strong>사용자 정보 조회·수정</strong>, <strong>PortOne 기반 결제 검증</strong>을 담당했습니다.</p>
+                            </div>
+                        </div>
+
+                        <div class="project-info-section">
+                            <h3 class="task-section-title">프로젝트 정보</h3>
+                            <div class="info-grid">
+                                <div class="info-row info-row-wide"><div class="info-label">Role</div><div class="info-value info-tags"><span class="info-tag info-tag-own">인증·인가 백엔드 개발</span><span class="info-tag info-tag-own">사용자 정보 관리</span><span class="info-tag info-tag-own">결제 연동·검증</span></div></div>
+                                <div class="info-row info-row-wide"><div class="info-label">Service</div><div class="info-value">병원 탐색부터 사전 문진, 예약·결제와 대기 접수까지 연결하는 의료 서비스 플랫폼</div></div>
+                                <div class="info-row info-row-wide"><div class="info-label">Project Stack</div><div class="info-value info-tags"><span class="info-tag">Java</span><span class="info-tag">Spring Boot</span><span class="info-tag">Spring Security</span><span class="info-tag">Spring Data JPA</span><span class="info-tag">MariaDB</span><span class="info-tag">JWT</span><span class="info-tag">OAuth2</span><span class="info-tag">PortOne</span><span class="info-tag">Vue.js</span></div></div>
+                                <div class="info-row info-row-wide"><div class="info-label">My Contributions</div><div class="info-value info-tags"><span class="info-tag info-tag-own">회원가입·로그인</span><span class="info-tag info-tag-own">비밀번호 암호화</span><span class="info-tag info-tag-own">JWT 발급·검증</span><span class="info-tag info-tag-own">JWT 인증 필터</span><span class="info-tag info-tag-own">역할별 권한 분리</span><span class="info-tag info-tag-own">사용자 정보 수정</span><span class="info-tag info-tag-own">결제 서버 검증</span></div></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-10">
+                            <h3 class="task-section-title">내가 담당한 기능</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="feature-card"><h4>회원가입·로그인</h4><p>일반 사용자와 병원 관계자의 가입·로그인 흐름을 구분하고 비밀번호를 단방향 암호화해 저장했습니다.</p></div>
+                                <div class="feature-card"><h4>JWT 인증 필터</h4><p>요청 쿠키에서 JWT를 추출·검증하고 사용자와 권한 정보를 SecurityContext에 등록했습니다.</p></div>
+                                <div class="feature-card"><h4>권한 분리·정보 수정</h4><p>사용자 유형별 접근 권한을 구분하고 인증된 사용자가 자신의 정보만 조회·수정하도록 구성했습니다.</p></div>
+                                <div class="feature-card"><h4>예약금 결제</h4><p>PortOne 결제 완료 후 서버에서 결제 상태와 주문 금액을 다시 대조한 뒤 결제 내역에 반영했습니다.</p></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-10">
+                            <h3 class="task-section-title">담당 영역의 데이터 흐름</h3>
+                            <div class="flow-box">
+<pre>[인증]
+회원가입 → 비밀번호 암호화 → 사용자 저장
+로그인 → 자격 증명 검증 → JWT 발급 → HttpOnly 쿠키 전달
+
+[인가]
+요청 → JWT 쿠키 추출·검증 → 사용자·역할 정보 추출
+     → SecurityContext 등록 → 역할별 API 접근 제어
+
+[사용자 정보 수정]
+수정 요청 → 현재 인증 사용자 식별 → 소유권 확인 → 정보 변경
+
+[결제]
+주문 생성 → PortOne 결제 → 서버 결제 정보 재조회
+         → 주문 금액·상태 대조 → 결제 내역·예약 상태 반영</pre>
+                            </div>
+                            <p class="text-xs text-gray-500 leading-relaxed mt-4">클라이언트가 전달한 사용자 식별자나 결제 성공 결과를 그대로 신뢰하지 않고, 서버가 검증한 인증 정보와 결제 정보를 기준으로 처리했습니다.</p>
+                        </div>
+
+                        <div class="detailed-task-section">
+                            <h3 class="task-section-title">대표 문제 해결</h3>
+                            <div class="task-block scope-own">
+                                <div class="task-title">1. JWT 기반 무상태 인증 구조 구성</div>
+                                <div class="par-list">
+                                    <div class="par-item"><div class="par-bullet bullet-problem">문제</div><div class="par-text">로그인 이후의 요청에서 사용자를 안전하게 식별해야 했고, 클라이언트가 전달한 사용자 번호만 신뢰하면 다른 사용자의 정보에 접근할 위험이 있었습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-choice">선택</div><div class="par-text">프론트와 백엔드가 분리된 환경에서 서버 상태 의존성을 줄이면서 요청마다 인증 정보를 검증할 수 있도록 JWT 인증 방식을 적용했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-solution">해결</div><div class="par-text">로그인 성공 시 사용자 식별값과 역할을 담은 JWT를 HttpOnly 쿠키로 전달했습니다. JWT 필터가 요청 쿠키의 토큰을 검증하고 인증 객체를 SecurityContext에 등록하도록 구성했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-result">결과</div><div class="par-text">Controller마다 인증 코드를 반복하지 않고 Spring Security 인증 컨텍스트를 통해 현재 사용자를 일관되게 식별할 수 있게 됐습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-limit">보안</div><div class="par-text">토큰은 JavaScript에서 접근할 수 없는 HttpOnly 쿠키로 전달하고 HTTPS 환경에서 Secure·SameSite 속성을 적용했습니다.</div></div>
+                                </div>
+                            </div>
+
+                            <div class="task-block scope-own">
+                                <div class="task-title">2. 일반 사용자와 병원 관계자의 권한 분리</div>
+                                <div class="par-list">
+                                    <div class="par-item"><div class="par-bullet bullet-problem">문제</div><div class="par-text">일반 사용자는 문진·예약·결제·개인정보 관리를 수행하지만 병원 관계자는 병원 접수와 대기열을 관리하므로 동일한 권한을 부여할 수 없었습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-choice">판단</div><div class="par-text">화면에서 메뉴만 숨기는 방식은 API 직접 호출을 막을 수 없으므로 서버가 인증된 사용자의 역할을 기준으로 접근을 통제해야 한다고 판단했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-solution">해결</div><div class="par-text">일반 사용자와 병원 관계자의 가입·로그인 흐름을 구분하고 JWT의 역할 정보와 Spring Security 인가 규칙을 이용해 사용자 유형별 접근 범위를 분리했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-result">결과</div><div class="par-text">로그인 여부뿐 아니라 사용자 역할에 따라 서버 API 접근을 통제할 수 있는 인증·인가 구조를 구성했습니다.</div></div>
+                                </div>
+                            </div>
+
+                            <div class="task-block scope-own">
+                                <div class="task-title">3. 본인 정보만 수정할 수 있는 소유권 검증</div>
+                                <div class="par-list">
+                                    <div class="par-item"><div class="par-bullet bullet-problem">문제</div><div class="par-text">수정 요청에 포함된 사용자 번호를 그대로 사용하면 로그인한 사용자가 다른 사용자의 식별자를 전달해 개인정보를 변경할 수 있었습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-choice">판단</div><div class="par-text">수정 대상은 클라이언트 요청값이 아니라 서버가 검증한 인증 정보에서 결정해야 한다고 판단했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-solution">해결</div><div class="par-text">JWT 필터가 등록한 인증 객체에서 현재 사용자 식별자를 가져오고 해당 사용자의 정보만 조회·수정하도록 구성했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-result">결과</div><div class="par-text">클라이언트가 다른 사용자 식별자를 조작하더라도 타인의 정보를 수정하지 못하도록 데이터 소유권 검증 기준을 명확히 했습니다.</div></div>
+                                </div>
+                            </div>
+
+                            <div class="task-block scope-own">
+                                <div class="task-title">4. PortOne 결제 결과의 서버 검증</div>
+                                <div class="par-list">
+                                    <div class="par-item"><div class="par-bullet bullet-problem">문제</div><div class="par-text">프론트에서 전달한 결제 성공 결과만 신뢰하면 결제 금액이나 결과가 변조되고 실제 결제 없이 예약이 확정될 위험이 있었습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-choice">선택</div><div class="par-text">클라이언트 결과를 바로 저장하지 않고 서버가 PortOne에서 실제 결제 정보를 다시 조회해 검증하는 방식을 선택했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-solution">해결</div><div class="par-text">서버가 주문과 예상 금액을 먼저 생성하고, 결제 완료 후 실제 결제 상태와 금액을 주문 정보와 대조하도록 구성했습니다.</div></div>
+                                    <div class="par-item"><div class="par-bullet bullet-result">결과</div><div class="par-text">서버 검증을 통과한 결제만 결제 내역과 예약 상태에 반영하도록 결제 신뢰 경계를 서버에 두었습니다.</div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-10 mb-10">
+                            <h3 class="task-section-title">팀 아키텍처와 내 기여 범위</h3>
+                            <div class="task-block scope-team">
+                                <p class="par-text mb-3"><strong>프로젝트 전체:</strong> Vue 기반 사용자 화면과 Spring Boot·MariaDB 백엔드로 구성했으며 카카오 지도, OAuth2, PortOne, Web Push를 연동했습니다.</p>
+                                <p class="par-text"><strong>직접 담당:</strong> 일반 사용자·병원 관계자 회원가입과 로그인, 비밀번호 암호화, JWT 발급·검증, JWT 인증 필터, Spring Security 인가 설정, 사용자 정보 조회·수정 권한 검증, PortOne 결제 요청·서버 검증과 결제 내역 처리</p>
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <h3 class="task-section-title">회고</h3>
+                            <div class="task-block">
+                                <p class="par-text mb-3">인증 기능은 로그인 API 하나를 만드는 것으로 끝나는 것이 아니라 이후 모든 요청에서 사용자를 어떻게 신뢰할지 결정하는 기반이라는 점을 배웠습니다. 클라이언트가 전달한 사용자 식별자를 그대로 사용하지 않고 JWT로 검증한 인증 정보를 기준으로 데이터 접근 대상을 결정했습니다.</p>
+                                <p class="par-text mb-3">일반 사용자와 병원 관계자는 같은 서비스에 접속하지만 수행하는 업무가 다르기 때문에 화면 분리만으로는 충분하지 않았습니다. 서버의 역할 정보와 접근 규칙을 통해 권한을 통제해야 API 직접 호출도 차단할 수 있다는 점을 경험했습니다.</p>
+                                <p class="par-text">결제 역시 프론트의 성공 응답만으로 완료 처리하지 않고 서버에서 실제 결제 상태와 주문 금액을 대조하면서, 외부 결제 시스템을 연동할 때 신뢰의 기준은 서버가 가져야 한다는 점을 배웠습니다.</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -433,9 +561,11 @@ Project → MasterSchedule → TradeProcess / Milestone
         function toggleResume() {
             const content = document.getElementById('resume-content');
             const btn = document.getElementById('resume-btn');
+            const closeBtn = document.getElementById('resume-close-btn');
             const willOpen = content.classList.contains('hidden');
             content.classList.toggle('hidden', !willOpen);
             content.classList.toggle('block', willOpen);
+            closeBtn.classList.toggle('hidden', !willOpen);
             btn.textContent = willOpen ? '이력서 닫기' : '이력서 열람하기';
         }
         const sections = document.querySelectorAll('section');
